@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
  * @param {Array<{id: string, cases: Array<{id: string, before: Object, after: Object, holdout: Object}>}>} runs
  * @returns {Map<string, string>}
  */
-export function assetsFor(runs) {
+export function assetsFor(runs, runsDir = resolve('runs')) {
   const assets = new Map()
   const idRegex = /^[a-zA-Z0-9_-]+$/
 
@@ -26,7 +26,7 @@ export function assetsFor(runs) {
         if (!data || typeof data.pages !== 'number') return
 
         const base = `/runs/${run.id}/${c.id}/${stage}`
-        const dir = resolve(root, 'runs', run.id, c.id, stage)
+        const dir = resolve(runsDir, run.id, c.id, stage)
 
         assets.set(`${base}/screen.png`, join(dir, 'screen.png'))
         assets.set(`${base}/print.pdf`, join(dir, 'print.pdf'))

@@ -6,9 +6,11 @@
 
 This repository includes a small dispatch application and deterministic sample orders. Its scrollable screen layout has a fixed height. The baseline uses that same layout for printing. Chrome decides which rows reach the page. No records are removed from the PDF by the test. Actual counts vary with browser and fonts.
 
+[Build transcript and architecture](docs/build.md)
+
 ## Run locally
 
-Use a normal Git checkout of main, Node 24, Chrome, Python 3.9 or later, and a configured [Tirion CLI](https://www.tirioncode.com/docs/automation/). Python must be available as python. The configured model may incur usage charges. The default full shift plans 114 model calls plus bounded repair retries.
+Use a Git checkout with Git on PATH, Node 24, Chrome, Python 3.9 or later, and a configured [Tirion CLI](https://www.tirioncode.com/docs/automation/). Python must be available as python. The configured model may incur usage charges. The default full shift plans 114 model calls plus bounded repair retries.
 
 ~~~sh
 npm ci
@@ -19,7 +21,15 @@ npm run demo
 npm start
 ~~~
 
+A feature branch will show STALE until the same revision is analyzed on main. Keep the gate unchanged.
+
 Open [the proof desk](http://127.0.0.1:48125). Choose an order, switch between Original and Repaired and choose a missing ID. Locate in repair jumps to the precise highlighted row in the new PDF. Download the PDF and compare it with the source JSON. Inspect the independent replay and main-branch gate before reviewing a change. No merge or release is automated.
+
+Use **Download report** for a Markdown handover with the full queue, decisions, recovered line count, provider errors and fallback usage. The server reads runs from the local runs folder, or from FOLDLINE_RUNS when provided. FOLDLINE_PORT overrides the default port.
+
+### Try another dispatch list
+
+Run npm run order -- examples/dispatch.json Letter or replace Letter with A4. Supply an array of 1 to 96 sample items with sku (SKU followed by 3 to 5 digits), qty (1 to 9999) and name (up to 95 characters). Foldline assigns sequential line IDs. The holdout appends three generated rows. A list that prints correctly needs no patch and goes to manual inspection. Use fictional items only. The input is saved locally, and a configured model provider receives workflow measurements.
 
 ## What the agents do
 
@@ -42,6 +52,14 @@ Run these independently. The crash test kills a real child process after Omega s
 The overnight queue covers 38 distinct orders across A4 and Letter, at ten-minute intervals spanning six hours and ten minutes. The workflow processes a new order at each scheduled time. It logs waits, measured results, provider failures and checkpoints. Keep the machine awake, online and powered. Leave the worker unattended. A completed schedule alone does not guarantee every order passed.
 
 The local runs directory contains the manifest, UTC events.jsonl, per-case inputs, saved Omega state, CSS changes, PDFs, page images, review and decisions. Only selected, reviewed evidence should be published. No customer data or credentials belong here.
+
+### Recorded recovery
+
+[Crash record](evidence/crash-1797962768507/recovery.json) · [Journal](evidence/crash-1797962768507/events.jsonl) · [Decision](evidence/crash-1797962768507/C001/done.json)
+
+On commit 35a34be the test killed process 45204. Process 34576 resumed at verification, and the SHA-256 digests for the original PDF and patch stayed identical. The replay and holdout passed. The decision remained HOLD because SonarQube was tracking a different revision. This drill is separate from the unattended run. A diagnostic draft on this commit mistook a five-ID sample for the entire missing list. The current implementation uses the full list and derives counts from measurements.
+
+Run npm run audit -- evidence/crash-1797962768507 to inspect this record.
 
 ## Inspect a run
 

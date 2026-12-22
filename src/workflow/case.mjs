@@ -4,7 +4,8 @@ import fs from 'node:fs'
 import { join } from 'node:path'
 import { ask } from '../integrations/tirion.mjs'
 import { cleanCss } from '../agents/stylesheet.mjs'
-import { inspect, makeOrder } from '../inspection/engine.mjs'
+import { sourceOrder } from '../inspection/orders.mjs'
+import { inspect } from '../inspection/engine.mjs'
 import { atomic, read, cached } from '../evidence/store.mjs'
 import { runCase } from './runtime.mjs'
 export async function execute(dir, input, log) {
@@ -16,7 +17,7 @@ export async function execute(dir, input, log) {
 
   const runPrint = (name, file, css, count = input.count) =>
     cached(file, log, name, async () => {
-      const result = await inspect(makeOrder(count, input.seed), css, join(dir, name), input.format)
+      const result = await inspect(sourceOrder(input, count), css, join(dir, name), input.format)
       log(name + '.measured', compact(result))
       return result
     })

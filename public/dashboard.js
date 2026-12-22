@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const status = document.createElement('strong')
       const state = attention ? 'attention' : 'settled'
       status.textContent = value || 'Pending'
-      li.className = value ? state : 'pending'
+      li.className = value && value !== 'Not in run' ? state : 'pending'
       li.append(label, status)
       container.appendChild(li)
     })
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
       runsSelect,
       allRuns,
       currentRun?.id,
-      (r) => r.mode + ' · ' + new Date(r.started).toLocaleString(),
+      (r) => r.id.split('-')[0] + ' · ' + new Date(r.started).toLocaleString(),
     )
     selectRun()
   }
@@ -116,6 +116,17 @@ document.addEventListener('DOMContentLoaded', () => {
     currentRun = allRuns.find((r) => r.id === runsSelect.value)
     if (!currentRun) return
     const r = currentRun
+    const metrics = r.metrics
+    byId('export').disabled = !r.report
+    byId('shift-state').textContent =
+      (r.completed ? 'Finished' : 'Started') + ' / ' + r.id + ' / ' + r.revision.slice(0, 8)
+    byId('stats').textContent =
+      metrics.ready +
+      ' ready for review  /  ' +
+      metrics.resumes +
+      ' resumes  /  ' +
+      metrics.errors +
+      (metrics.errors === 1 ? ' provider error' : ' provider errors')
     const elapsed = Math.max(
       0,
       Math.floor(
@@ -271,6 +282,15 @@ document.addEventListener('DOMContentLoaded', () => {
   nextBtn.onclick = () => {
     page++
     renderImage()
+  }
+  byId('export').onclick = () => {
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(
+      new Blob([currentRun.report], { type: 'text/markdown;charset=utf-8' }),
+    )
+    link.download = currentRun.id + '.md'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
   setInterval(fetchData, 10000)
   void fetchData()

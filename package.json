@@ -15,7 +15,8 @@
     "test:ui": "node test/ui-check.mjs",
     "doctor": "node bin/doctor.mjs",
     "audit": "node bin/audit.mjs",
-    "format:check": "prettier --check bin src public test"
+    "format:check": "prettier --check bin src public test",
+    "order": "node bin/shift.mjs order"
   },
   "keywords": [],
   "author": "",

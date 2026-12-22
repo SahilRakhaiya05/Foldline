@@ -13,10 +13,14 @@ import { execute } from '../src/workflow/case.mjs'
 import { atomic } from '../src/evidence/store.mjs'
 import { decide } from '../src/agents/decision.mjs'
 
+import { importOrder } from '../src/inspection/orders.mjs'
 const now = () => new Date().toISOString()
 const load = (file) => JSON.parse(readFileSync(file, 'utf8'))
-const [mode = 'demo', given] = process.argv.slice(2)
-if (!['demo', 'night', 'resume'].includes(mode) || (mode === 'resume' && !given))
+const [mode = 'demo', arg, paper = 'A4'] = process.argv.slice(2)
+const given = mode === 'order' ? undefined : arg
+if (mode === 'order' && (!arg || !['A4', 'Letter'].includes(paper)))
+  throw new Error('Use order FILE.json [A4|Letter]')
+if (!['demo', 'night', 'resume', 'order'].includes(mode) || (mode === 'resume' && !given))
   throw new Error('Use demo, night, or resume RUN_ID')
 const id = given || mode + '-' + now().replace(/\D/g, '')
 if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id)) throw new Error('Invalid run ID')
@@ -51,6 +55,10 @@ function plan() {
     seed: i + 1,
     format: i % 2 === 0 ? 'A4' : 'Letter',
   }))
+  if (mode === 'order') {
+    const items = importOrder(load(arg))
+    queue[0] = { id: 'C001', seed: 1, format: paper, count: items.length, items }
+  }
   const m = { id, mode, started: now(), revision: revision(), queue, gate: 'PENDING' }
   atomic(file, m)
   return m
@@ -103,7 +111,7 @@ async function run() {
       await processCase(m, job, index)
     } catch (err) {
       log('case.failed', { caseId: job.id, message: err.message.slice(0, 450) })
-      if (m.mode === 'demo' || m.revision !== revision()) throw err
+      if (m.mode !== 'night' || m.revision !== revision()) throw err
     }
   }
   m.completed = now()

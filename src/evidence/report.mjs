@@ -1,0 +1,46 @@
+export function morningReport(run) {
+  const { id, revision, started, completed, events = [], queue = [], cases = [] } = run
+
+  const tirionErrors = events.filter((e) => e.event === 'tirion.error').length
+  const repairs = events.filter((e) => e.event === 'repair.previous-verified-style').length
+
+  const reviewCount = cases.filter((c) => c.done?.decision === 'REVIEW').length
+  const holdCount = cases.filter((c) => c.done?.decision === 'HOLD').length
+  const unresolvedCount = queue.length - reviewCount - holdCount
+  const totalVerified = cases.reduce(
+    (sum, c) => sum + (c.done?.verified ? c.before?.missing?.length || 0 : 0),
+    0,
+  )
+
+  let report = `# Foldline morning report / ${id}
+
+**Revision** ${revision}
+
+**Started** ${started}
+
+**Status** ${completed ? `Finished at ${completed}` : 'In progress'}
+
+- **Ready for review** ${reviewCount}
+- **Holds** ${holdCount}
+- **Unresolved** ${unresolvedCount}
+- **Lines recovered** ${totalVerified}
+- **Tirion Errors** ${tirionErrors}
+- **Prior verified styles reused** ${repairs}
+
+| ID | Paper | Rows | Before | After | Holdout | Patch | Decision |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+`
+
+  queue.forEach((item) => {
+    const caseData = cases.find((c) => c.id === item.id) || {}
+    const before = caseData.before?.found ?? '-'
+    const after = caseData.after?.found ?? '-'
+    const holdout = caseData.holdout ? (caseData.holdout.pass ? 'Pass' : 'Fail') : '-'
+    const patch = caseData.patch?.source || '-'
+    const decision = caseData.done?.decision || 'Pending'
+
+    report += `| ${item.id} | ${item.format} | ${item.count} | ${before} | ${after} | ${holdout} | ${patch} | ${decision} |\n`
+  })
+
+  return report
+}

@@ -3,7 +3,8 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 
 import { assetsFor } from '../src/desk/assets.mjs'
-const RUNS_DIR = path.join(process.cwd(), 'runs')
+import { morningReport } from '../src/evidence/report.mjs'
+const RUNS_DIR = path.resolve(process.env.FOLDLINE_RUNS || 'runs')
 
 let assets = assetsFor([])
 
@@ -44,9 +45,16 @@ async function getRun(id) {
   m.events = lines
     .trim()
     .split('\n')
-    .slice(-30)
+
     .map((l) => JSON.parse(l))
   m.cases = (await Promise.all(m.queue.map((j) => caseData(dir, id, j)))).filter((c) => c.input)
+  m.report = morningReport(m)
+  m.metrics = {
+    resumes: m.events.filter((e) => e.event === 'run.resume').length,
+    errors: m.events.filter((e) => e.event === 'tirion.error').length,
+    ready: m.cases.filter((c) => c.done?.decision === 'REVIEW').length,
+  }
+  m.events = m.events.slice(-30)
   return m
 }
 async function sendFile(res, file) {
@@ -68,7 +76,7 @@ const server = http.createServer(async (req, res) => {
     if (route === '/api/runs') {
       const dirs = await fs.readdir(RUNS_DIR)
       const runs = (await Promise.all(dirs.map((d) => getRun(d).catch(() => null)))).filter(Boolean)
-      assets = assetsFor(runs)
+      assets = assetsFor(runs, RUNS_DIR)
       runs.sort((a, b) => new Date(b.started) - new Date(a.started))
       res.writeHead(200, { 'Content-Type': 'application/json' })
       return res.end(JSON.stringify(runs))

@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T18:07:15.219Z",
+  "decision": "HOLD",
+  "verified": true,
+  "reviewed": true,
+  "reasons": [
+    "No passing SonarQube analysis for this revision."
+  ],
+  "found": 25,
+  "expected": 25
+}

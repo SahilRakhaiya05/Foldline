@@ -1,0 +1,4 @@
+{
+  "css": "@media print {\n  .pick-list { height:auto; max-height:none; overflow:visible; overflow-y:visible; }\n  .row { break-inside:avoid; }\n}",
+  "source": "Tirion"
+}

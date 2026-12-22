@@ -365,3 +365,20 @@ footer {
     font-size: 12px;
   }
 }
+
+.reportbar {
+  margin: 0 0 20px;
+  flex-wrap: wrap;
+  font:
+    14px/1.6 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.reportbar strong {
+  display: block;
+}
+.reportbar button {
+  background: #172b44;
+  color: white;
+  padding: 12px 18px;
+}
