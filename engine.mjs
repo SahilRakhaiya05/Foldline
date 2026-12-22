@@ -166,7 +166,7 @@ export async function inspect(order, css, outDir, format = 'A4') {
     await page.pdf({ path: path.join(outDir, 'print.pdf'), printBackground: true, format });
 
     const scriptPath = fileURLToPath(new URL('./verify.py', import.meta.url));
-    const { stdout } = await execFileAsync('python', [scriptPath, outDir], { windowsHide: true });
+    const { stdout } = await execFileAsync('python', [scriptPath], { cwd: outDir, windowsHide: true });
     const verifier = JSON.parse(stdout);
     const pass = Boolean(verifier.pass && screenPass);
 

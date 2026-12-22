@@ -1,5 +1,4 @@
 import os
-import sys
 import json
 import re
 import fitz
@@ -58,7 +57,7 @@ def parse_line(line_words, order_ids, order_skus):
 
 
 def main():
-    target_dir = sys.argv[1] if len(sys.argv) > 1 else "."
+    target_dir = os.getcwd()
     pdf_path = os.path.join(target_dir, "print.pdf")
     order_path = os.path.join(target_dir, "order.json")
 
@@ -181,7 +180,7 @@ def main():
         "pass": pass_result,
         "pages": pages_count,
         "artifacts": artifacts,
-        "rows": clean_rows,
+        "rows": clean_rows, "unexpected": unexpected, "orderChanged": order_changed, "emptyPages": empty_pages, "invisible": invisible_found,
     }
 
     print(json.dumps(out, indent=2))
