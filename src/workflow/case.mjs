@@ -33,14 +33,21 @@ export async function execute(dir, input, log) {
         }
       const text = await ask(
         prompt +
-          ' Every order row is already in the DOM. There is no fetching or data pagination. Chrome prints that same DOM with a 500px tall overflow:auto list. Found refers only to rows in the PDF. Choose REFLOW for a print layout problem or ESCALATE for any data discrepancy. Start with one of those words and give one short reason based only on the measured print evidence. No tools.',
+          ' Every order row is already in the DOM. There is no fetching or data pagination. Chrome prints that same DOM with a 500px tall overflow:auto list. Found refers only to rows in the PDF. Choose REFLOW for a print layout problem or ESCALATE for any data discrepancy. Reply with only one word, REFLOW or ESCALATE. No tools.',
         dir,
         log,
         'diagnose',
       )
+      const reflow = /^REFLOW\b/i.test(text.replaceAll('*', '').trim())
       return {
-        action: /^REFLOW\b/i.test(text.replaceAll('*', '').trim()) ? 'REFLOW' : 'ESCALATE',
-        text,
+        action: reflow ? 'REFLOW' : 'ESCALATE',
+        text: reflow
+          ? 'Screen matches. The PDF omits the final ' +
+            facts.missing.length +
+            ' lines starting at ' +
+            facts.missing[0] +
+            '. Test the fixed-height container with print styles.'
+          : 'Tirion requested manual inspection. No stylesheet applied.',
       }
     })
     log('diagnosis.route', { action: result.action })
@@ -123,7 +130,8 @@ export async function execute(dir, input, log) {
 const compact = ({ expected, found, missing, pages, pass, screenPass }) => ({
   expected,
   found,
-  missing: missing.slice(0, 5),
+  missingCount: missing.length,
+  missing,
   pages,
   pass,
   screenPass,
