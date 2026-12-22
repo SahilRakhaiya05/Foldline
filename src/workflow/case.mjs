@@ -33,7 +33,7 @@ export async function execute(dir, input, log) {
         }
       const text = await ask(
         prompt +
-          ' The screen has a fixed 500px scroll container. Choose REFLOW or ESCALATE. Start with the chosen word and give one reason. No tools.',
+          ' Every order row is already in the DOM. There is no fetching or data pagination. Chrome prints that same DOM with a 500px tall overflow:auto list. Found refers only to rows in the PDF. Choose REFLOW for a print layout problem or ESCALATE for any data discrepancy. Start with one of those words and give one short reason based only on the measured print evidence. No tools.',
         dir,
         log,
         'diagnose',

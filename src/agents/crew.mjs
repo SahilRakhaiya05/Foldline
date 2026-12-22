@@ -14,7 +14,7 @@ export function buildCrew({ diagnose, repair, review, providers }) {
 
   registerProvider(
     'diagnose-prov',
-    'You are a diagnostician. Print routes identifying overflow versus quantity/data mismatches from actual measurements.',
+    'You are a diagnostician. Identify print overflow or data mismatches from measured evidence.',
     diagnose,
   )
   registerProvider(
@@ -24,7 +24,7 @@ export function buildCrew({ diagnose, repair, review, providers }) {
   )
   registerProvider(
     'review-prov',
-    'You are a review agent. Write a 2-sentence handover based on independent replay and SonarQube results.',
+    'You are a review agent. Write a concise handover based on independent replay and SonarQube results.',
     review,
   )
 
@@ -47,7 +47,7 @@ export function buildCrew({ diagnose, repair, review, providers }) {
       id: 'review-agent',
       name: 'Review Agent',
       model: 'review-prov',
-      instructions: 'Synthesize replay and SonarQube into a 2-sentence handover.',
+      instructions: 'Synthesize replay and SonarQube into a concise handover.',
       tools: [],
     },
   }

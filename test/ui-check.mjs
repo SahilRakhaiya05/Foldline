@@ -5,6 +5,16 @@ try {
   for (const width of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     await page.goto('http://127.0.0.1:' + (process.env.FOLDLINE_PORT || 48125))
+    const runs = await (await page.request.get(new URL('/api/runs', page.url()).href)).json()
+    const run = runs.find((r) =>
+      r.cases.some((c) => c.after?.pass && c.after.pages > 1 && c.before?.missing.length),
+    )
+    assert.ok(run, 'Run a multi-page demo before checking the UI')
+    const sample = run.cases.find(
+      (c) => c.after?.pass && c.after.pages > 1 && c.before?.missing.length,
+    )
+    await page.locator('#runs').selectOption(run.id)
+    await page.locator('#cases').selectOption(sample.id)
     await page.locator('#page[src]').waitFor({ timeout: 8000 })
     await page.locator('#line').selectOption({ index: 0 })
     await page.locator('#locate').press('Enter')
@@ -12,7 +22,7 @@ try {
     assert.equal(await page.locator('#handoffs li').count(), 6)
     await page.locator('#after').click({ timeout: 5000 })
     await page.locator('#next').click({ timeout: 5000 })
-    assert.equal(await page.locator('#number').textContent(), 'Page 2 / 2')
+    assert.equal(await page.locator('#number').textContent(), 'Page 2 / ' + sample.after.pages)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
     assert.equal(
       (await page.request.get(await page.locator('#download').evaluate((a) => a.href))).status(),
