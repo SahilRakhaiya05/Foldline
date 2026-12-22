@@ -1,0 +1,44 @@
+import { join, resolve } from 'node:path';
+
+/**
+ * Returns a map of URL strings to absolute file paths for run assets.
+ * @param {Array<{id: string, cases: Array<{id: string, before: Object, after: Object, holdout: Object}>}>} runs
+ * @returns {Map<string, string>}
+ */
+export function assetsFor(runs) {
+  const assets = new Map();
+  const idRegex = /^[a-zA-Z0-9_-]+$/;
+
+  // Static routes
+  const root = process.cwd();
+  assets.set('/', join(root, 'public', 'index.html'));
+  assets.set('/styles.css', join(root, 'public', 'styles.css'));
+  assets.set('/dashboard.js', join(root, 'public', 'dashboard.js'));
+
+  for (const run of runs || []) {
+    if (!idRegex.test(run.id)) continue;
+
+    for (const c of run.cases || []) {
+      if (!/^C\d{3}$/.test(c.id)) continue;
+
+      ['before', 'after', 'holdout'].forEach((stage) => {
+        const data = c[stage];
+        if (!data || typeof data.pages !== 'number') return;
+
+        const base = `/runs/${run.id}/${c.id}/${stage}`;
+        const dir = resolve(root, 'runs', run.id, c.id, stage);
+
+        assets.set(`${base}/screen.png`, join(dir, 'screen.png'));
+        assets.set(`${base}/print.pdf`, join(dir, 'print.pdf'));
+        assets.set(`${base}/order.json`, join(dir, 'order.json'));
+
+        for (let i = 1; i <= data.pages; i++) {
+          const fileName = `page-${i}.png`;
+          assets.set(`${base}/${fileName}`, join(dir, fileName));
+        }
+      });
+    }
+  }
+
+  return assets;
+}

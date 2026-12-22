@@ -123,5 +123,5 @@ document.addEventListener('DOMContentLoaded', () => {
   prevBtn.onclick=()=>{page--;renderImage()}
   nextBtn.onclick=()=>{page++;renderImage()}
   setInterval(fetchData,10000)
-  fetchData()
+  void fetchData()
 })

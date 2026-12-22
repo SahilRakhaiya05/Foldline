@@ -3,10 +3,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 
-const PUBLIC_DIR = path.join(process.cwd(), 'public');
+import {assetsFor} from './assets.mjs'
 const RUNS_DIR = path.join(process.cwd(), 'runs');
 
-const ALLOWED_FILES = new Set(['/index.html','/styles.css', '/dashboard.js']);
+let assets = assetsFor([])
 
 const MIME = {
   '.html':'text/html; charset=utf-8',
@@ -49,17 +49,15 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'")
     const url=new URL(req.url,'http://127.0.0.1:48125')
-    const route=url.pathname==='/'?'/index.html':url.pathname
-    if(ALLOWED_FILES.has(route))return await sendFile(res,path.join(PUBLIC_DIR,route))
+    const route=url.pathname
+    if(assets.has(route))return await sendFile(res,assets.get(route))
     if(route==='/api/runs'){
       const dirs=await fs.readdir(RUNS_DIR)
       const runs=(await Promise.all(dirs.map(d=>getRun(d).catch(()=>null)))).filter(Boolean)
+      assets=assetsFor(runs)
       runs.sort((a,b)=>new Date(b.started)-new Date(a.started))
       res.writeHead(200,{'Content-Type':'application/json'})
       return res.end(JSON.stringify(runs))
-    }
-    if(/^\/runs\/[\w-]+\/C\d{3}\/(before|after|holdout)\/(page-\d+\.png|screen\.png|print\.pdf|order\.json)$/.test(route)){
-      return await sendFile(res,path.join(process.cwd(),route))
     }
   }catch(err){if(err.code!=='ENOENT')console.error(err.message)}
   res.writeHead(404)
