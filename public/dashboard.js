@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = document.getElementById('status')
   const timeline = document.getElementById('timeline')
 
+  const query = new URLSearchParams(location.search)
+  let first = true
   let allRuns = []
   let currentRun = null
   let currentCase = null
@@ -83,11 +85,40 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function positionHighlight() {
     highlight.hidden = !target || viewingBefore || page !== target.page || !pageImg.naturalHeight
+    byId('detail').hidden = highlight.hidden
+    if (!highlight.hidden) zoomRow()
     if (highlight.hidden) return
     const [, top, , bottom] = target.bbox
     const scale = 140 / pageImg.naturalHeight
     highlight.style.top = top * scale - 0.55 + '%'
     highlight.style.height = (bottom - top) * scale + 1.1 + '%'
+  }
+  function zoomRow() {
+    const [, top, , bottom] = target.bbox
+    const canvas = byId('zoom')
+    const ratio = 1.4
+    const start = Math.max(0, Math.floor(top * ratio) - 10)
+    canvas.width = Math.floor(pageImg.naturalWidth * 0.92)
+    canvas.height = Math.min(pageImg.naturalHeight - start, Math.ceil((bottom - top) * ratio) + 20)
+    canvas
+      .getContext('2d')
+      .drawImage(
+        pageImg,
+        Math.floor(pageImg.naturalWidth * 0.04),
+        start,
+        canvas.width,
+        canvas.height,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      )
+    byId('caption').textContent =
+      'Repaired PDF / Page ' + page + ' / ' + target.id + ' / Qty ' + target.qty
+  }
+  byId('dismiss').onclick = () => {
+    target = null
+    positionHighlight()
   }
   pageImg.onload = positionHighlight
   byId('locate').onclick = () => {
@@ -107,10 +138,23 @@ document.addEventListener('DOMContentLoaded', () => {
     populate(
       runsSelect,
       allRuns,
-      currentRun?.id,
-      (r) => r.id.split('-')[0] + ' · ' + new Date(r.started).toLocaleString(),
+      currentRun?.id || query.get('run'),
+      (r) =>
+        (r.recorded ? 'Recorded drill' : r.id.split('-')[0]) +
+        ' · ' +
+        new Date(r.started).toLocaleString(),
     )
     selectRun()
+    const deepLine = query.get('line')
+    if (
+      first &&
+      currentRun?.id === query.get('run') &&
+      currentCase?.after?.rows?.some((row) => row.id === deepLine)
+    ) {
+      line.value = deepLine
+      if (line.value) byId('locate').click()
+    }
+    first = false
   }
   function selectRun() {
     currentRun = allRuns.find((r) => r.id === runsSelect.value)
@@ -176,6 +220,8 @@ document.addEventListener('DOMContentLoaded', () => {
     currentCase = currentRun.cases.find((c) => c.id === casesSelect.value)
     const c = currentCase
     prepareTrace(c)
+    byId('download-css').disabled = !c?.patch?.css
+    byId('correction').hidden = currentRun.id !== 'crash-1797962768507'
     css.textContent = c?.patch?.css || 'No saved patch yet'
     review.textContent = c?.review?.text || 'Waiting for verification.'
     status.textContent = c?.done?.decision || (currentRun.completed ? 'Incomplete' : 'In progress')
@@ -206,7 +252,6 @@ document.addEventListener('DOMContentLoaded', () => {
     afterBtn.setAttribute('aria-pressed', String(!viewingBefore))
     afterBtn.disabled = !c?.after
     pageImg.parentElement.hidden = !r
-    positionHighlight()
     byId('empty').hidden = Boolean(r)
     page = Math.max(1, Math.min(page, r?.pages || 1))
     prevBtn.disabled = page === 1
@@ -215,6 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const track = byId('track')
     track.replaceChildren()
     if (!r) {
+      byId('detail').hidden = true
       headline.textContent = 'Waiting for print'
       summary.textContent = 'The rendered evidence will appear here.'
       missing.textContent = ''
@@ -223,7 +269,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const base = c.path + '/' + stage
     const url = base + '/page-' + page + '.png'
-    if (pageImg.getAttribute('src') !== url) pageImg.src = url
+    if (pageImg.getAttribute('src') !== url) {
+      highlight.hidden = true
+      byId('detail').hidden = true
+      pageImg.src = url
+    } else if (pageImg.complete) positionHighlight()
     downloadAnchor.href = base + '/print.pdf'
     headline.textContent = r.pass
       ? 'All ' + r.expected + ' lines accounted for.'
@@ -283,15 +333,16 @@ document.addEventListener('DOMContentLoaded', () => {
     page++
     renderImage()
   }
-  byId('export').onclick = () => {
+  function save(text, type, filename) {
     const link = document.createElement('a')
-    link.href = URL.createObjectURL(
-      new Blob([currentRun.report], { type: 'text/markdown;charset=utf-8' }),
-    )
-    link.download = currentRun.id + '.md'
+    link.href = URL.createObjectURL(new Blob([text], { type }))
+    link.download = filename
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
+  byId('export').onclick = () => save(currentRun.report, 'text/markdown', currentRun.id + '.md')
+  byId('download-css').onclick = () =>
+    save(currentCase.patch.css, 'text/css', currentRun.id + '-' + currentCase.id + '.css')
   setInterval(fetchData, 10000)
   void fetchData()
 })

@@ -3,29 +3,32 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/fonts.css" />
     <title>Foldline · Print inspection</title>
     <link rel="stylesheet" href="/styles.css" />
     <script src="/dashboard.js" defer></script>
   </head>
   <body>
     <header>
-      <div class="wrap bar">
-        <div class="brand">
-          <svg aria-hidden="true" width="38" height="38" viewBox="0 0 36 36">
-            <path fill="#ff704a" d="M2 3h32L2 35Z" />
-            <path fill="#ffba85" d="M34 10v23H11Z" />
-            <path fill="#142942" d="M18 3H2v16Z" /></svg
-          >Foldline
+      <nav class="navbar" aria-label="Primary">
+        <a class="logo" href="/"><img src="/mark.svg" alt="" />Foldline</a>
+        <div class="navlinks">
+          <a href="/#workflow">How it works</a><a href="/#recovery">Crash recovery</a
+          ><a href="https://github.com/SahilRakhaiya05/Foldline/blob/agent-upgrades/README.md"
+            >Docs ↗</a
+          >
         </div>
-        <span class="label">Dispatch print QA</span
-        ><a
-          id="sonar"
-          href="https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline"
-          target="_blank"
-          rel="noopener"
-          >SonarQube ↗</a
-        >
-      </div>
+        <div class="navright">
+          <a href="https://github.com/SahilRakhaiya05/Foldline/tree/agent-upgrades">GitHub ↗</a
+          ><a
+            class="action"
+            href="https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline"
+            >SonarQube
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
+          ></a>
+        </div>
+      </nav>
     </header>
     <main class="wrap">
       <section class="intro">
@@ -70,6 +73,13 @@
             </div>
             <div id="empty">Waiting for a PDF</div>
           </div>
+          <section id="detail" hidden>
+            <div class="bar">
+              <small id="caption"></small
+              ><button id="dismiss" aria-label="Close magnified row">×</button>
+            </div>
+            <canvas id="zoom" aria-label="Magnified line in the repaired PDF"></canvas>
+          </section>
           <div class="bar">
             <button id="prev" aria-label="Previous page">←</button
             ><span id="number">No page yet</span><button id="next" aria-label="Next page">→</button>
@@ -79,7 +89,7 @@
           <div class="bar">
             <small id="case-label">Inspection</small><span id="status">Waiting</span>
           </div>
-          <h2 id="headline">No runs yet</h2>
+          <h2 id="headline" aria-live="polite">No runs yet</h2>
           <p id="summary">Run npm run demo to check a dispatch list.</p>
           <div class="track" id="track" aria-label="Printed row coverage"></div>
           <p id="missing"></p>
@@ -94,11 +104,16 @@
           <details id="diagnostic">
             <summary>Diagnosis</summary>
             <p id="why"></p>
+            <p hidden id="correction">
+              This early diagnosis counted five sampled IDs. The measured list above contains all 14
+              missing IDs.
+            </p>
           </details>
           <h3>Tirion’s review</h3>
           <p id="review">Pending</p>
           <details open>
             <summary>Print stylesheet</summary>
+            <button id="download-css" disabled>Save stylesheet ↓</button>
             <pre id="css">Waiting for a patch</pre>
           </details>
           <div class="links">
@@ -111,7 +126,7 @@
       <section class="events">
         <div class="bar">
           <h3>Workflow journal</h3>
-          <small>Latest 8 events · local time</small>
+          <small>Latest 8 shift events · local time</small>
         </div>
         <ol id="timeline"></ol>
       </section>

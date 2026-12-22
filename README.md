@@ -1,84 +1,101 @@
 # Foldline
 
-**25 lines on screen. 11 on paper.** Foldline follows a dispatch list from the browser to the printed PDF, proposes a print-only change with Tirion, then checks every line again in a fresh Chrome instance.
+**A dispatch list can pass every screen check and still leave items off the printed page.** Foldline prints the same document in Chrome, identifies exactly which order lines disappeared, and asks Tirion for a print-only repair. Omega coordinates the replay and saves enough evidence for an engineer to review the change.
 
-[SonarQube Cloud](https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline) · [Night Shift](https://www.wemakedevs.org/hackathons/nightshift) · [Omega workflow](src/workflow/runtime.mjs) · [Tirion integration](src/integrations/tirion.mjs)
+[Recorded journal](evidence/crash-1797962768507/events.jsonl) · [System design](docs/architecture.md) · [Tirion build record](docs/build.md) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline) · [MIT](LICENSE)
 
-This repository includes a small dispatch application and deterministic sample orders. Its scrollable screen layout has a fixed height. The baseline uses that same layout for printing. Chrome decides which rows reach the page. No records are removed from the PDF by the test. Actual counts vary with browser and fonts.
+![Foldline landing page with the recorded drill selected](docs/overview.png)
 
-[Build transcript and architecture](docs/build.md)
+## Inspect the result in one minute
 
-## Run locally
+A fixed-height list worked on screen. In the recorded drill Chrome printed the first 11 of 25 rows. The printout omitted 14 order lines, including two units of SKU025. After repair, line L025 appears on page two. The independent replay added three more rows to check that the fix still worked past the original page boundary.
 
-Use a Git checkout with Git on PATH, Node 24, Chrome, Python 3.9 or later, and a configured [Tirion CLI](https://www.tirioncode.com/docs/automation/). Python must be available as python. The configured model may incur usage charges. The default full shift plans 114 model calls plus bounded repair retries.
+| Evidence | Original | Repaired | Extended order |
+|---|---:|---:|---:|
+| Rows printed | 11 / 25 | 25 / 25 | 28 / 28 |
+| Missing IDs | L012–L025 | None | None |
+| Actual PDF | [Open original](evidence/crash-1797962768507/C001/before/print.pdf) | [Open repair](evidence/crash-1797962768507/C001/after/print.pdf) | [Open holdout](evidence/crash-1797962768507/C001/holdout/print.pdf) |
+
+**The recorded decision was HOLD.** The document checks passed. SonarQube had analyzed a different commit, so the [decision](evidence/crash-1797962768507/C001/done.json) withheld the change. The [gate result](evidence/crash-1797962768507/C001/gate.json) and [tested commit](https://github.com/SahilRakhaiya05/Foldline/commit/35a34bef8fcf244b906099b49c6e54a9f976518b) explain why. Foldline never merges or dispatches an order.
+
+### Open the recorded example
+
+Use Node 24 and npm in a Git checkout. The local site includes a real recorded drill. Browsing it requires no model provider or cloud credentials.
 
 ~~~sh
+git clone --branch agent-upgrades https://github.com/SahilRakhaiya05/Foldline.git
+cd Foldline
 npm ci
-python -m pip install -r requirements.txt
-npm run doctor
-npm test
-npm run demo
 npm start
 ~~~
 
-A feature branch will show STALE until the same revision is analyzed on main. Keep the gate unchanged.
+Open [the landing page](http://127.0.0.1:48125/), choose L025 in the example and follow **Locate this row in the PDF**. The [proof desk](http://127.0.0.1:48125/desk?run=crash-1797962768507&line=L025) shows the exact row crop, original PDF, proposed CSS and decision. Download the report for the full queue. A recorded drill is labelled separately from a local shift.
 
-Open [the proof desk](http://127.0.0.1:48125). Choose an order, switch between Original and Repaired and choose a missing ID. Locate in repair jumps to the precise highlighted row in the new PDF. Download the PDF and compare it with the source JSON. Inspect the independent replay and main-branch gate before reviewing a change. No merge or release is automated.
+![Line L025 highlighted in the actual print and enlarged below it, next to the hold decision](docs/trace.png)
 
-Use **Download report** for a Markdown handover with the full queue, decisions, recovered line count, provider errors and fallback usage. The server reads runs from the local runs folder, or from FOLDLINE_RUNS when provided. FOLDLINE_PORT overrides the default port.
+### Recheck the PDFs offline
 
-### Try another dispatch list
-
-Run npm run order -- examples/dispatch.json Letter or replace Letter with A4. Supply an array of 1 to 96 sample items with sku (SKU followed by 3 to 5 digits), qty (1 to 9999) and name (up to 95 characters). Foldline assigns sequential line IDs. The holdout appends three generated rows. A list that prints correctly needs no patch and goes to manual inspection. Use fictional items only. The input is saved locally, and a configured model provider receives workflow measurements.
-
-## What the agents do
-
-1. **Observe** — An Omega tool drives Playwright, checks DOM values against the input, prints the same document and saves the screenshot, order and PDF. The Python verifier reads line IDs, SKUs and quantities, checks sequence and duplicates, and samples token contrast from rendered pages.
-2. **Diagnose** — The diagnostician uses Tirion to decide whether the missing tail looks like a print overflow. Unexpected IDs, duplicates or changed quantities go directly to escalation.
-3. **Repair** — The Omega repair agent calls Tirion headlessly through a model provider. It receives measured evidence and a restricted CSS task. A PostCSS allowlist confines edits to printing rules for the scroll container and rows. The proposal is saved separately. If Tirion fails, a previous patch from the same shift can be reused only after that patch passed both checks. Its origin is logged.
-4. **Replay** — A second tool reprints the same order and a holdout with three extra rows. Both must pass. A different order or invisible text can fail even if the number of rows is right.
-5. **Quality** — Omega checks the SonarQube Cloud analysis ID, scanned revision, gate and open issue rules before review.
-6. **Review** — A third Omega agent calls Tirion to summarize the measurements. Its prose cannot change a result. A failed or unavailable review, a failed replay, or a missing, stale or failing main gate puts the case on hold. The gate covers the scanned Git revision. An individual proposed stylesheet still needs human review.
-
-## Recovery and overnight operation
+Install Python 3.10 or later as **python** on PATH. Use a virtual environment if desired. After installing the pinned dependency, these checks need no network access.
 
 ~~~sh
-npm run crash
-npm run night
+python -m pip install -r requirements.txt
+npm run recheck
+npm run audit -- evidence/crash-1797962768507
 ~~~
 
-Run these independently. The crash test kills a real child process after Omega saves the repair checkpoint. A new process resumes at verification. The harness compares the PDF and patch digests and checks that it did not invoke the repair again. It saves recovery.json. To resume a separate interrupted job, use node bin/shift.mjs resume RUN_ID on the same revision. An interrupted run is distinct from the uninterrupted overnight evidence.
+The [recheck command](bin/recheck.mjs) extracts the saved PDFs in fresh temporary folders. It compares counts, missing IDs, pass flags, page numbers and ordered line tuples with the saved measurements. The [audit command](bin/audit.mjs) checks the timeline, decision evidence and available source orders. A successful drill includes a resume. It cannot qualify as an uninterrupted shift.
 
-The overnight queue covers 38 distinct orders across A4 and Letter, at ten-minute intervals spanning six hours and ten minutes. The workflow processes a new order at each scheduled time. It logs waits, measured results, provider failures and checkpoints. Keep the machine awake, online and powered. Leave the worker unattended. A completed schedule alone does not guarantee every order passed.
+## How it works
 
-The local runs directory contains the manifest, UTC events.jsonl, per-case inputs, saved Omega state, CSS changes, PDFs, page images, review and decisions. Only selected, reviewed evidence should be published. No customer data or credentials belong here.
+![Six Omega stages, separate Tirion agents, deterministic checks and a human review boundary](docs/architecture.svg)
 
-### Recorded recovery
-
-[Crash record](evidence/crash-1797962768507/recovery.json) · [Journal](evidence/crash-1797962768507/events.jsonl) · [Decision](evidence/crash-1797962768507/C001/done.json)
-
-On commit 35a34be the test killed process 45204. Process 34576 resumed at verification, and the SHA-256 digests for the original PDF and patch stayed identical. The replay and holdout passed. The decision remained HOLD because SonarQube was tracking a different revision. This drill is separate from the unattended run. A diagnostic draft on this commit mistook a five-ID sample for the entire missing list. The current implementation uses the full list and derives counts from measurements.
-
-Run npm run audit -- evidence/crash-1797962768507 to inspect this record.
-
-## Inspect a run
-
-Use npm run audit -- RUN_ID to check the journal and compare verified order files with the deterministic inputs. The audit prints the number of local order pairs it could check. It considers a night uninterrupted only when the full queue finishes, the event span reaches six hours, no resume occurs, and no gap exceeds 15 minutes. That gap limit is a Foldline check. A journal alone cannot independently prove who operated a machine.
-
-The current checkpoint includes SHA-256 digests of completed reports, inputs, PDFs and patches. Resume checks those files for accidental changes. The local checkpoint is unsigned. Never load a checkpoint from someone else.
-
-| Directory | Responsibility |
+| Component | Responsibility |
 |---|---|
-| [bin](bin) | Start, resume, diagnose, crash-test and audit a shift |
-| [agents](src/agents) | Omega roles, stylesheet policy and review decisions |
-| [workflow](src/workflow) | Work graph and per-order operations |
-| [inspection](src/inspection) | Chrome dispatch template and PDF verifier |
-| [integrations](src/integrations) | Tirion, Git revision and SonarQube Cloud |
-| [evidence](src/evidence) | Atomic writes, checkpoint integrity and audit |
-| [public](public) | Read-only proof desk served on loopback |
+| [Omega graph](src/workflow/runtime.mjs) | Runs three tools and three agent steps. Saves checkpoints between completed steps. |
+| [Tirion providers](src/agents/crew.mjs) | Diagnose a missing tail, propose print CSS and summarize the replay. Runtime agents have no editing tools. |
+| [Print policy](src/agents/stylesheet.mjs) | Parses the candidate with PostCSS and reconstructs it from allowed declarations. |
+| [Chrome](src/inspection/engine.mjs) and [PyMuPDF](src/inspection/verify.py) | Compare the screen with the order, print the same DOM, measure PDF rows and sample contrast. |
+| [SonarQube adapter](src/integrations/gate.mjs) | Compares the latest analyzed revision with the run commit and fetches its quality gate by analysis ID. |
+| [Decision policy](src/agents/decision.mjs) | Requires clean replays, an eligible stylesheet, a Tirion review and a matching passing gate for REVIEW. |
 
-## Limitations and credits
+Read the [technical design](docs/architecture.md) for failure paths, checkpoint boundaries, input contracts and the difference between a successful replay and a releasable change.
 
-Foldline checks this dispatch template and the three structured fields. Text extraction and contrast checks cannot establish whether every glyph or description is readable on physical hardware. It does not run third-party templates. Tirion is the main coding tool for the application, verifier, agent workflow, provider adapters, dashboard and supporting modules. Codex helped with research, prompts, code integration, corrections, interface design, testing and operating the run. The workflow follows [Omega recipe 39](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow). The local Sonar scanner is installed as a project dependency. This repository uses SonarQube Cloud automatic analysis on GitHub pushes.
+## Run a new inspection
 
-MIT license. PyMuPDF is a separately licensed dependency.
+Install Google Chrome, Git, Node 24, Python and the [Tirion CLI](https://www.tirioncode.com/docs/automation/). Configure a provider in Tirion. Check **tirion auth status** locally. The provider may charge for model calls. The npm lockfile pins Omega and Playwright. No model key belongs in this repository.
+
+~~~sh
+npm run doctor
+npm test
+npm run demo
+npm run order -- examples/dispatch.json Letter
+~~~
+
+Start the desk in a separate terminal with **npm start**. The doctor reports dependency availability and the analyzed revision. A feature branch may show STALE until the matching revision is analyzed on main. This project uses SonarQube Cloud automatic analysis. The local scanner is also installed. A gate on the repository covers its scanned source, not an uncommitted stylesheet.
+
+The order command accepts A4 or Letter. Use [the sample JSON](examples/dispatch.json) with 1–96 fictional rows. Each needs a SKU followed by 3–5 digits, an integer quantity from 1 to 9999 and a description up to 95 characters. Foldline assigns sequential line IDs. Inputs and rendered artifacts stay on the local filesystem. Tirion receives workflow measurements. Keep private data out of the demo.
+
+## Recovery and the long shift
+
+Run each scenario independently.
+
+| Command | Purpose |
+|---|---|
+| npm run crash | Kill a real child after the repair checkpoint, resume at verify and compare the original PDF and patch digests. |
+| npm run night | Process 38 scheduled orders on alternating A4 and Letter paper. The first and final start times are 6 hours 10 minutes apart. |
+| node bin/shift.mjs resume RUN_ID | Continue an interrupted run from the same checkout and revision. |
+| npm run audit -- RUN_ID | Evaluate completion, gaps, resume events and locally available evidence. |
+| npm run test:ui | With the server running, test line tracing, page navigation and PDF downloads at phone and desktop widths. |
+| npm run format:check | Check formatting for application code and tests. |
+
+The current graph normally requests three Tirion responses per repairable order, with up to three CSS attempts in total. Keep the machine powered and online. The scheduler waits between distinct orders and records each wait. No simulated clock is used.
+
+The overnight worker launched on [c272bb0](https://github.com/SahilRakhaiya05/Foldline/commit/c272bb07cbbaa99a966cd024773f1130641cb304) used the earlier two-agent graph. This branch adds diagnosis and an explicit quality tool. The included [crash record](evidence/crash-1797962768507/recovery.json) documents a separate three-agent drill. No completed six-hour result is claimed here.
+
+## Scope and credits
+
+Foldline tests one included dispatch template. The checker validates line IDs, SKUs and quantities, and samples contrast. It cannot certify every description, a physical printer or an arbitrary customer application. Orders without a supported print defect are escalated. A model response cannot authorize release.
+
+Tirion was the main coding tool. Codex assisted research, prompting, integration, interface design, corrections, verification and run operation. See [the build record](docs/build.md) and [Omega's crash-safe workflow example](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow). Built for [Night Shift](https://www.wemakedevs.org/hackathons/nightshift).
+
+Project code is MIT licensed. Dependencies retain their own licenses, including PyMuPDF. Manrope, Instrument Serif and IBM Plex Mono are served locally with [their licenses](public/fonts).

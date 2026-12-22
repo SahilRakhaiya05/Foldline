@@ -3,21 +3,21 @@
 }
 body {
   margin: 0;
-  background: #f6f5ee;
-  color: #172b44;
+  background: var(--paper);
+  color: var(--ink);
   font:
-    16px/1.5 'Segoe UI',
+    16px/1.5 Manrope,
     Arial,
     sans-serif;
 }
 body,
 select,
 button {
-  color: #142942;
+  color: var(--ink);
 }
 header {
   border-bottom: 1px solid #b6b9b8;
-  background: #fffef9;
+  background: #fff;
 }
 .wrap {
   max-width: 1240px;
@@ -51,7 +51,7 @@ header .label {
   padding-left: 18px;
 }
 a {
-  color: #174a78;
+  color: #36352e;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   font-weight: 600;
@@ -86,7 +86,7 @@ summary,
 #status,
 footer {
   font:
-    600 12px/1.45 Consolas,
+    600 12px/1.45 Plex,
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -103,7 +103,7 @@ footer {
 }
 select,
 button {
-  background: #fffef9;
+  background: #fff;
   border: 1px solid #b9c0c7;
   border-radius: 6px;
   font: 600 14px 'Segoe UI';
@@ -117,18 +117,18 @@ button:disabled {
 }
 button:hover:enabled,
 select:hover {
-  border-color: #142942;
+  border-color: var(--ink);
 }
 button[aria-pressed='true'] {
-  background: #172b44;
+  background: var(--ink);
   color: white;
-  border-color: #172b44;
+  border-color: var(--ink);
 }
 .strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 20px 0;
-  border-top: 2px solid #172b44;
+  border-top: 2px solid var(--ink);
   border-bottom: 1px solid #afb4b4;
   margin-bottom: 24px;
 }
@@ -143,7 +143,7 @@ button[aria-pressed='true'] {
   line-height: 1.2;
 }
 small {
-  color: #4a5e73;
+  color: #5b5a53;
 }
 .desk {
   display: grid;
@@ -154,7 +154,7 @@ small {
 .panel,
 .events {
   min-width: 0;
-  background: #fffef9;
+  background: #fff;
   border: 1px solid #c7cbd0;
   border-radius: 14px;
   overflow: hidden;
@@ -175,8 +175,8 @@ small {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(#b9c6d3 1px, transparent 1px) 0 0/15px 15px,
-    #e4ebf1;
+    radial-gradient(#c8c7bd 1px, transparent 1px) 0 0/15px 15px,
+    #e9e8e0;
   padding: 22px 16px;
   min-height: 380px;
 }
@@ -209,7 +209,7 @@ h2 {
   margin: 20px 0 13px;
 }
 p {
-  color: #40546a;
+  color: #505049;
   overflow-wrap: anywhere;
 }
 h3,
@@ -232,7 +232,7 @@ summary {
   background: repeating-linear-gradient(130deg, #cf4925 0 4px, #ffab84 4px 6px);
 }
 #missing {
-  font: 13px/1.4 Consolas;
+  font: 13px/1.4 Plex;
   margin-top: 8px;
 }
 summary {
@@ -240,12 +240,12 @@ summary {
 }
 pre {
   padding: 15px;
-  background: #172b44;
+  background: var(--ink);
   color: #e0f6eb;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border-radius: 8px;
-  font: 14px/1.6 Consolas;
+  font: 14px/1.6 Plex;
 }
 .links {
   flex-wrap: wrap;
@@ -259,7 +259,7 @@ pre {
 ol {
   padding: 0;
   list-style: none;
-  font: 14px/1.5 Consolas;
+  font: 14px/1.5 Plex;
   margin-bottom: 0;
 }
 li {
@@ -370,7 +370,7 @@ footer {
   margin: 0 0 20px;
   flex-wrap: wrap;
   font:
-    14px/1.6 Consolas,
+    14px/1.6 Plex,
     monospace;
   overflow-wrap: anywhere;
 }
@@ -378,7 +378,69 @@ footer {
   display: block;
 }
 .reportbar button {
-  background: #172b44;
+  background: var(--ink);
   color: white;
   padding: 12px 18px;
+}
+
+header {
+  background: var(--paper);
+  border-color: var(--rule);
+}
+.wrap {
+  max-width: 1360px;
+  width: 89%;
+}
+.reportbar button,
+#locate {
+  background: #cf4014;
+  border-color: #cf4014;
+  color: white;
+}
+#download-css {
+  margin-top: 10px;
+}
+#correction {
+  color: #9d381b;
+  margin-top: 10px;
+}
+#handoffs li {
+  border-radius: 0 0 5px 5px;
+}
+#handoffs strong {
+  font-size: 14px;
+}
+@media (max-width: 500px) {
+  .viewer .bar button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .viewer .bar a {
+    font-size: 12px;
+  }
+  #handoffs strong {
+    font-size: 11px;
+  }
+  .navbar .action {
+    gap: 6px;
+  }
+}
+
+#detail {
+  background: #fff5eb;
+  padding: 0 16px 12px;
+  border-top: 1px solid #edb393;
+}
+#detail .bar {
+  padding: 8px 0;
+}
+#detail button {
+  padding: 0 6px;
+  font:
+    18px Manrope,
+    sans-serif;
+}
+#zoom {
+  width: 100%;
+  display: block;
 }

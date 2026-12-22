@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560">
+<defs>
+<linearGradient id="top" x2="0.3" y2="1"><stop stop-color="#777873"/><stop offset=".35" stop-color="#535450"/><stop offset="1" stop-color="#353632"/></linearGradient>
+<linearGradient id="front" x2="0" y2="1"><stop stop-color="#5c5c58"/><stop offset=".035" stop-color="#353633"/><stop offset=".43" stop-color="#2d2e2c"/><stop offset="1" stop-color="#151614"/></linearGradient>
+<linearGradient id="side" x2=".8" y2=".4"><stop stop-color="#363734"/><stop offset="1" stop-color="#111210"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2=".11" y2="1"><stop stop-color="#79796e"/><stop offset=".07" stop-color="#f4f3ee"/><stop offset=".15" stop-color="#fff"/><stop offset=".35" stop-color="#f9f9f8"/><stop offset=".55" stop-color="#dcddd8"/><stop offset=".83" stop-color="#fff"/><stop offset="1" stop-color="#f8f7f3"/></linearGradient>
+<filter id="s"><feGaussianBlur stdDeviation="13"/></filter>
+<filter id="f"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+<pattern id="vents" width="6" height="25" patternUnits="userSpaceOnUse"><rect width="3" height="23" rx="1" fill="#0d0d0d"/><path stroke="#888" stroke-opacity=".35" d="M3 1v22"/></pattern>
+<pattern id="slots" width="7" height="36" patternUnits="userSpaceOnUse"><rect width="4" height="35" rx="2" fill="#222320"/><path stroke="#878881" d="M4 2v31"/></pattern>
+</defs>
+<g transform="translate(4 28) rotate(6 315 230)">
+<path d="M105 215L565 169L585 238L473 322L82 306Z" fill="#231e15" opacity=".32" filter="url(#s)"/>
+<path d="M103 250H493L566 193V226L481 296H104Z" fill="#141511"/>
+<path d="M491 105L573 33Q581 39 581 63V193Q581 213 567 224L483 286Z" fill="url(#side)"/>
+<path d="M92 119L179 30Q187 22 203 22H550Q575 22 579 43L495 122Z" fill="url(#top)"/>
+<path d="M117 102L185 36Q190 32 201 32H547L475 102Z" fill="#454641" stroke="#1c1c1a" stroke-width="2"/>
+<path d="M119 100L184 37Q190 34 201 34H544L477 100Z" fill="url(#top)" stroke="#91928d" stroke-width=".9"/>
+<g transform="translate(212 43) skewX(-45) scale(1 .6)"><rect width="177" height="36" fill="url(#slots)"/></g>
+<path d="M145 91H455L465 82H155Z" fill="#1b1b18"/><path d="M150 92H455" stroke="#888"/>
+<rect x="85" y="105" width="418" height="180" rx="23" fill="url(#front)" stroke="#252622"/>
+<path d="M87 124Q88 107 107 106H483Q496 107 501 119" stroke="#96978e" stroke-width="1.5" fill="none"/>
+<path d="M85 204H503L581 137" stroke="#0c0d0b" stroke-width="3" fill="none"/>
+<path d="M85 206H503L581 139" stroke="#ffffff" opacity=".14" fill="none"/>
+<g transform="translate(515 221) skewY(-40)"><rect width="51" height="48" fill="url(#vents)"/></g>
+<path d="M511 117L566 69" stroke="#10110f" stroke-width="4"/>
+<rect x="109" y="146" width="333" height="49" rx="8" fill="#62635e"/>
+<rect x="109" y="144" width="333" height="49" rx="8" fill="#0e0f0d"/>
+<rect x="118" y="156" width="315" height="23" rx="4" fill="#060705"/>
+<path d="M119 158H432" stroke="#43433e" stroke-width="2"/>
+<g transform="translate(113 119) scale(.45)" fill="#ddd"><path d="M9 1h31l-8 11H1zM9 15h23l-8 11H1zM1 29h15L8 39H1z"/></g>
+<text x="137" y="133" fill="#ddd" font-family="Arial" font-weight="bold" font-size="14" letter-spacing="-.4">Foldline</text>
+<rect x="454" y="121" width="36" height="72" rx="8" fill="#191a18" stroke="#555"/>
+<rect x="459" y="152" width="26" height="34" rx="5" fill="#a5300b"/>
+<rect x="459" y="149" width="26" height="32" rx="5" fill="#ff6227"/>
+<path d="M463 151H481" stroke="#ffb695"/><path d="M467 167l5 -6 5 6" fill="none" stroke="#522515" stroke-width="2"/>
+<circle cx="472" cy="135" r="7" fill="#91ff9e" filter="url(#f)" opacity=".35"/><circle cx="472" cy="135" r="3.5" fill="#abff96"/>
+<rect x="448" y="236" width="36" height="24" fill="url(#vents)"/>
+<rect x="86" y="107" width="415" height="175" rx="21" filter="url(#grain)" opacity=".09"/>
+<path d="M142 201H427C465 392 261 383 367 493L76 505C-2 388 210 329 142 201Z" fill="#322617" filter="url(#s)" opacity=".26"/>
+<path d="M130 172H419C420 208 452 257 397 327C346 391 270 416 328 490l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4l-4.5 4 -4.5 -4C-18 416 58 391 109 327C164 257 132 208 130 172Z" fill="url(#paper)" stroke="#000" stroke-opacity=".09"/>
+<g font-family="monospace" fill="#24251f">
+<g transform="translate(163 211) skewX(6)"><text font-size="18" font-weight="bold">DISPATCH LIST</text><text x="226" text-anchor="end" font-size="12">#C001</text>
+<path stroke="#34342e" stroke-width="1.5" d="M0 11H227"/>
+<g transform="translate(0 29)" font-size="10"><text>LINE</text><text x="85">ITEM</text><text x="210">QTY</text></g></g><g transform="translate(172 263) skewX(-4)" font-size="13"><text>L010</text><text x="85">SKU010</text><text x="228" text-anchor="end">10</text></g><g transform="translate(168 287) skewX(-15)" font-size="13"><text>L011</text><text x="85">SKU011</text><text x="228" text-anchor="end">10</text></g><g transform="translate(157 313) skewX(-29)" font-size="13"><rect x="-8" y="-16" width="246" height="22" fill="#ff612d" opacity=".21"/><text>L012</text><text x="85">SKU012</text><text x="228" text-anchor="end">6</text></g><g transform="translate(139 339) skewX(-40)" font-size="13"><rect x="-8" y="-16" width="246" height="22" fill="#ff612d" opacity=".21"/><text>L013</text><text x="85">SKU013</text><text x="228" text-anchor="end">1</text></g><g transform="translate(114 365) skewX(-48)" font-size="13"><rect x="-8" y="-16" width="246" height="22" fill="#ff612d" opacity=".21"/><text>L014</text><text x="85">SKU014</text><text x="228" text-anchor="end">5</text></g><g transform="translate(85 391) skewX(-47)" font-size="13"><rect x="-8" y="-16" width="246" height="22" fill="#ff612d" opacity=".21"/><text>L015</text><text x="85">SKU015</text><text x="228" text-anchor="end">9</text></g><path d="M142 181C143 212 179 257 121 327C70 391 -6 416 52 483M407 181C408 212 440 257 385 327C334 391 258 416 316 483" stroke="#a1a199" stroke-width="1.3" stroke-dasharray="3 4" fill="none"/>
+<path d="M69 405H302" stroke="#63645e" stroke-dasharray="5 4"/>
+<g transform="translate(75 422) skewX(-12)"><rect x="0" width="1" height="27"/><rect x="4" width="2" height="27"/><rect x="8" width="3" height="27"/><rect x="13" width="2" height="27"/><rect x="18" width="3" height="27"/><rect x="22" width="4" height="27"/><rect x="27" width="1" height="27"/><rect x="31" width="2" height="27"/><rect x="35" width="1" height="27"/><rect x="38" width="1" height="27"/><rect x="41" width="1" height="27"/><rect x="45" width="3" height="27"/><rect x="51" width="1" height="27"/><rect x="54" width="3" height="27"/><rect x="59" width="3" height="27"/><rect x="64" width="2" height="27"/><rect x="68" width="4" height="27"/><rect x="75" width="2" height="27"/><rect x="79" width="4" height="27"/><rect x="86" width="2" height="27"/><rect x="90" width="4" height="27"/><rect x="97" width="3" height="27"/><rect x="101" width="4" height="27"/><rect x="106" width="1" height="27"/><rect x="108" width="3" height="27"/><rect x="113" width="1" height="27"/><rect x="116" width="1" height="27"/><rect x="118" width="3" height="27"/><rect x="122" width="4" height="27"/><rect x="128" width="1" height="27"/><rect x="132" width="4" height="27"/><rect x="139" width="4" height="27"/><rect x="144" width="1" height="27"/><rect x="147" width="1" height="27"/><rect x="150" width="4" height="27"/><rect x="156" width="4" height="27"/><rect x="161" width="1" height="27"/><rect x="164" width="3" height="27"/><rect x="170" width="3" height="27"/><rect x="174" width="2" height="27"/><rect x="179" width="3" height="27"/><rect x="183" width="1" height="27"/></g><text x="168" y="470" text-anchor="middle" font-size="10" letter-spacing="3">FL-001-0025</text></g>
+</g></svg>

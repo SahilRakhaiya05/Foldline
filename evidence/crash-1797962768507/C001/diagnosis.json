@@ -1,0 +1,4 @@
+{
+  "action": "REFLOW",
+  "text": "REFLOW: The PDF output truncates 5 rows (L012-L016) that are present in the DOM, indicating that the print-specific layout or CSS media queries are failing to capture the full list container despite the screen view being correct."
+}

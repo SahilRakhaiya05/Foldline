@@ -1,0 +1,149 @@
+@font-face {
+  font-family: Manrope;
+  src: url(/fonts/manrope.woff2) format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Instrument;
+  src: url(/fonts/instrument.woff2) format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url(/fonts/plex.woff2) format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  --ink: #1c1c19;
+  --orange: #f45121;
+  --paper: #f8f7f2;
+  --rule: #d8d7ce;
+  --mono: 500 11px/1.5 Plex, monospace;
+}
+:focus-visible {
+  outline: 3px solid #2267c2;
+  outline-offset: 4px;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Manrope, Arial, sans-serif;
+}
+.navbar,
+.logo,
+.navlinks,
+.action,
+.actions,
+.navright {
+  display: flex;
+  align-items: center;
+}
+.navbar {
+  height: 84px;
+  justify-content: space-between;
+  margin: auto;
+  width: min(89%, 1360px);
+  gap: 20px;
+}
+.logo {
+  gap: 9px;
+  font-size: 27px;
+  letter-spacing: -1.6px;
+  font-weight: 800;
+}
+.logo img {
+  width: 35px;
+}
+.navbar a,
+.action {
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+}
+.navbar .logo {
+  font:
+    800 27px Manrope,
+    sans-serif;
+}
+.navlinks,
+.navright {
+  gap: clamp(18px, 3vw, 48px);
+  font-size: 14px;
+  font-weight: 650;
+}
+.navlinks a:hover,
+.navright a:not(.action):hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.action,
+.navbar .action {
+  background: var(--ink);
+  color: white;
+  border-radius: 9px;
+  justify-content: center;
+  gap: 20px;
+  padding: 15px 22px;
+  font:
+    700 15px Manrope,
+    sans-serif;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.navbar .action {
+  font-size: 14px;
+  padding: 12px 18px;
+  gap: 13px;
+}
+.action:hover,
+.navbar .action:hover {
+  background: #373732;
+  transform: translateY(-2px);
+}
+.action svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+}
+@media (max-width: 850px) {
+  .navlinks {
+    display: none;
+  }
+  .navbar {
+    height: 70px;
+  }
+  .navbar .logo {
+    font-size: 23px;
+  }
+  .navbar .action {
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 520px) {
+  .navright > a:not(.action) {
+    display: none;
+  }
+  .navbar {
+    gap: 5px;
+  }
+  .navbar .logo img {
+    width: 29px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,3 +1,4 @@
+import { readExample } from '../src/evidence/example.mjs'
 import http from 'node:http'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -9,6 +10,8 @@ const RUNS_DIR = path.resolve(process.env.FOLDLINE_RUNS || 'runs')
 let assets = assetsFor([])
 
 const MIME = {
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
   '.js': 'application/javascript',
@@ -38,9 +41,11 @@ async function caseData(dir, id, job) {
   }
   return result
 }
-async function getRun(id) {
-  const dir = path.join(RUNS_DIR, id)
+async function getRun(id, base = RUNS_DIR) {
+  const dir = path.join(base, id)
   const m = await read(path.join(dir, 'manifest.json'))
+  if (m.id !== id || !m.queue.every((job) => /^C[0-9]{3}$/.test(job.id)))
+    throw new Error('Invalid manifest')
   const lines = await fs.readFile(path.join(dir, 'events.jsonl'), 'utf8')
   m.events = lines
     .trim()
@@ -56,6 +61,21 @@ async function getRun(id) {
   }
   m.events = m.events.slice(-30)
   return m
+}
+async function catalog() {
+  const dirs = (await fs.readdir(RUNS_DIR)).filter((name) => /^[a-zA-Z0-9_-]+$/.test(name))
+  const runs = (await Promise.all(dirs.map((d) => getRun(d).catch(() => null)))).filter(Boolean)
+  runs.sort((a, b) => Date.parse(b.started) - Date.parse(a.started))
+  const files = assetsFor(runs, RUNS_DIR)
+  const recordedId = 'crash-1797962768507'
+  if (!runs.some((run) => run.id === recordedId)) {
+    const recorded = await getRun(recordedId, 'evidence')
+    recorded.recorded = true
+    runs.push(recorded)
+    for (const [key, file] of assetsFor([recorded], path.resolve('evidence'))) files.set(key, file)
+  }
+  assets = files
+  return runs
 }
 async function sendFile(res, file) {
   const data = await fs.readFile(file)
@@ -73,11 +93,13 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1:48125')
     const route = url.pathname
     if (assets.has(route)) return await sendFile(res, assets.get(route))
+    if (route === '/api/example') {
+      const example = await readExample()
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      return res.end(JSON.stringify(example))
+    }
     if (route === '/api/runs') {
-      const dirs = await fs.readdir(RUNS_DIR)
-      const runs = (await Promise.all(dirs.map((d) => getRun(d).catch(() => null)))).filter(Boolean)
-      assets = assetsFor(runs, RUNS_DIR)
-      runs.sort((a, b) => new Date(b.started) - new Date(a.started))
+      const runs = await catalog()
       res.writeHead(200, { 'Content-Type': 'application/json' })
       return res.end(JSON.stringify(runs))
     }

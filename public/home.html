@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Foldline — Print regression testing for dispatch lists</title>
+    <meta
+      name="description"
+      content="Inspect dispatch lists in Chrome, find missing rows on paper and verify a print-only repair with Tirion and Omega."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/home.css" />
+    <script type="module" src="/home.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="navbar" aria-label="Primary">
+        <a class="logo" href="/"><img src="/mark.svg" alt="" />Foldline</a>
+        <div class="navlinks">
+          <a href="/#workflow">How it works</a><a href="/#recovery">Crash recovery</a
+          ><a href="https://github.com/SahilRakhaiya05/Foldline/blob/agent-upgrades/README.md"
+            >Docs ↗</a
+          >
+        </div>
+        <div class="navright">
+          <a href="https://github.com/SahilRakhaiya05/Foldline/tree/agent-upgrades">GitHub ↗</a
+          ><a class="action" href="/desk"
+            >Proof desk
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
+          ></a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="hero frame">
+        <div class="copy">
+          <div class="eyebrow"><span class="register"></span>Automated print QA</div>
+          <h1>Catch what<br />goes missing<br /><em>in print.</em></h1>
+          <p>
+            Foldline finds rows that disappear when you print a dispatch list. Tirion proposes a
+            fix. Omega runs the checks before you review it.
+          </p>
+          <div class="actions">
+            <a class="action primary" href="/desk"
+              >Open proof desk
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
+            ></a>
+            <a class="secondary" href="#workflow"
+              ><svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10.5"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="1.6"
+                />
+                <path d="M10 7.5v9l7-4.5Z" /></svg
+              >See how it works</a
+            >
+          </div>
+        </div>
+        <figure>
+          <div class="grid"></div>
+          <span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span
+          ><span class="cross br"></span>
+          <img
+            src="/press.svg"
+            width="640"
+            height="560"
+            alt="Illustrated dispatch printer with the first missing rows highlighted, starting at L012."
+          />
+          <a
+            href="#workflow"
+            class="flag"
+            aria-label="Inspect the missing lines in the recorded example"
+            ><span class="pointer"></span
+            ><span class="badge"><b>!</b><span id="omission">Inspect rows</span> ↘</span></a
+          >
+          <figcaption>Fig. 01 &nbsp;/&nbsp; Sample C001</figcaption>
+        </figure>
+      </section>
+      <section class="readout" aria-label="Latest shift">
+        <div class="frame counters">
+          <div class="monitor">
+            <span id="activity" class="eyebrow">Local shift</span
+            ><a id="run" href="/desk">View journal ↗</a>
+          </div>
+          <div><strong id="checks">—</strong><span>Orders checked</span></div>
+          <div><strong id="lines">—</strong><span>Lines recovered</span></div>
+          <div><strong id="reviews">—</strong><span>Ready for review</span></div>
+          <div><strong id="holds">—</strong><span>On hold</span></div>
+        </div>
+      </section>
+      <section id="workflow" class="frame chapter">
+        <div class="eyebrow"><i>01</i> Recorded example &nbsp;/&nbsp; C001</div>
+        <h2>One order, <em>two prints.</em></h2>
+        <div class="split">
+          <div class="walk">
+            <p>
+              The screen held 25 rows. Chrome printed only 11 because the list kept its fixed
+              height. Select a missing line to see where it landed after repair.
+            </p>
+            <label for="row">Trace a missing line</label
+            ><select id="row" disabled>
+              <option>Loading order…</option>
+            </select>
+            <div class="steps">
+              <details open>
+                <summary>01 &nbsp; Compare the order</summary>
+                <p>
+                  Playwright prints the same screen to PDF. PyMuPDF checks each line ID, SKU and
+                  quantity, in order, and samples the ink contrast.
+                </p>
+              </details>
+              <details>
+                <summary>02 &nbsp; Restrict the repair</summary>
+                <p>
+                  Tirion can propose print styles for the list and its rows. A parser rejects edits
+                  to screen styles and unrelated selectors.
+                </p>
+              </details>
+              <details>
+                <summary>03 &nbsp; Verify twice</summary>
+                <p>
+                  Omega prints a fresh copy and a second order with three extra rows. A human
+                  decides whether to use the stylesheet.
+                </p>
+                <a href="/sample/holdout.pdf" target="_blank" rel="noopener"
+                  >Inspect the holdout ↗</a
+                >
+              </details>
+            </div>
+          </div>
+          <div class="sample">
+            <div class="sampletop"><span>Order excerpt</span><span>Source → PDF</span></div>
+            <h3 id="product">Checking recorded evidence…</h3>
+            <div id="sku"></div>
+            <div class="pair">
+              <a href="/sample/before.pdf" target="_blank" rel="noopener"
+                ><small>Original ↗</small><strong id="old">—</strong><span>Missing</span></a
+              >
+              <a href="/sample/after.pdf" target="_blank" rel="noopener"
+                ><small>Repaired ↗</small><strong id="new">—</strong><span id="where">—</span></a
+              >
+            </div>
+            <div id="outcome" role="status"></div>
+            <a id="jump" class="journal">Locate this row in the PDF →</a>
+          </div>
+        </div>
+      </section>
+      <section id="recovery">
+        <div class="frame chapter">
+          <div class="eyebrow"><i>02</i> Omega recovery &nbsp;/&nbsp; Recorded drill</div>
+          <h2>What survived <em>the crash?</em></h2>
+          <p id="recovery-note">
+            The test killed the worker after it saved the repair. A second process picked up at
+            verification.
+          </p>
+          <ol id="sequence"></ol>
+          <details>
+            <summary>Check the saved PDF and patch digests</summary>
+            <pre id="digests"></pre>
+          </details>
+          <a
+            class="journal"
+            href="https://github.com/SahilRakhaiya05/Foldline/tree/agent-upgrades/evidence/crash-1797962768507"
+            >View the recorded files ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="frame">
+      <a href="/" class="logo"><img src="/mark.svg" alt="" />Foldline</a
+      ><a href="https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline"
+        >SonarQube Cloud ↗</a
+      ><a href="/desk">Proof desk →</a>
+    </footer>
+  </body>
+</html>

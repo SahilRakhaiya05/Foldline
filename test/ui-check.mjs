@@ -4,7 +4,16 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   for (const width of [390, 1280]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
-    await page.goto('http://127.0.0.1:' + (process.env.FOLDLINE_PORT || 48125))
+    const base = 'http://127.0.0.1:' + (process.env.FOLDLINE_PORT || 48125)
+    await page.goto(base)
+    await page.locator('#row').selectOption('L025', { timeout: 8000 })
+    assert.equal(await page.locator('#sequence li').count(), 4)
+    assert.equal(await page.locator('#where').textContent(), 'Page 2 · L025')
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+    await page.locator('#jump').click()
+    await page.locator('#zoom').waitFor({ timeout: 6000 })
+    assert.match(await page.locator('#caption').textContent(), /L025/)
+    await page.goto(base + '/desk')
     const runs = await (await page.request.get(new URL('/api/runs', page.url()).href)).json()
     const run = runs.find((r) =>
       r.cases.some((c) => c.after?.pass && c.after.pages > 1 && c.before?.missing.length),

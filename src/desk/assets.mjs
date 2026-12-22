@@ -11,7 +11,25 @@ export function assetsFor(runs, runsDir = resolve('runs')) {
 
   // Static routes
   const root = process.cwd()
-  assets.set('/', join(root, 'public', 'index.html'))
+  assets.set('/desk', join(root, 'public', 'index.html'))
+  assets.set('/', join(root, 'public', 'home.html'))
+  for (const file of [
+    'home.css',
+    'fonts.css',
+    'home.js',
+    'facts.js',
+    'mark.svg',
+    'press.svg',
+    'fonts/plex.woff2',
+    'fonts/manrope.woff2',
+    'fonts/instrument.woff2',
+  ])
+    assets.set('/' + file, join(root, 'public', file))
+  for (const stage of ['before', 'after', 'holdout'])
+    assets.set(
+      '/sample/' + stage + '.pdf',
+      join(root, 'evidence', 'crash-1797962768507', 'C001', stage, 'print.pdf'),
+    )
   assets.set('/styles.css', join(root, 'public', 'styles.css'))
   assets.set('/dashboard.js', join(root, 'public', 'dashboard.js'))
 

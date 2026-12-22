@@ -34,3 +34,9 @@ flowchart LR
 Omega persists a checkpoint after each completed superstep. The model providers have no file or shell tools during a shift. A proposed stylesheet must pass the print policy before Chrome renders it. Independent measurements and the analyzed source revision determine eligibility for human review.
 
 The original overnight version has two agents. It checks SonarQube before each order. The updated graph adds diagnosis, moves the gate into the workflow and validates checkpoint files before resuming.
+
+## Landing page and offline evidence
+
+Tirion drafted the run metrics and recovery events in [facts.js](../public/facts.js), the recorded sample reader in [example.mjs](../src/evidence/example.mjs) and the independent [PDF recheck](../bin/recheck.mjs). Codex designed the page and illustration, connected the review desk and corrected those drafts. In particular, recovered lines must be summed from missing IDs on verified cases. Counting verified orders would give a different number. The offline check creates a unique temporary directory for each extraction.
+
+The [example tests](../test/example.test.mjs) distinguish local runs from the recorded drill and reject an incomplete recovery timeline. The [browser check](../test/ui-check.mjs) follows the selected ID from the home page into a magnified print row.
