@@ -1,13 +1,12 @@
 import {mkdirSync,readFileSync,appendFileSync,existsSync,writeFileSync,unlinkSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {setTimeout as wait} from 'node:timers/promises'
-import {execFileSync} from 'node:child_process'
+import {revision} from './revision.mjs'
 import {execute,atomic} from './control.mjs'
 import {readGate} from './gate.mjs'
 
 const now=()=>new Date().toISOString()
 const load=file=>JSON.parse(readFileSync(file,'utf8'))
-const revision=()=>execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',windowsHide:true}).trim()
 const [mode='demo',given]=process.argv.slice(2)
 if(!['demo','night','resume'].includes(mode)||mode==='resume'&&!given) throw new Error('Use demo, night, or resume RUN_ID')
 const id=given||mode+'-'+now().replace(/\D/g,'')
@@ -65,7 +64,8 @@ async function processCase(m,job,index){
   const after=load(join(dir,'after.json'))
   const holdout=load(join(dir,'holdout.json'))
   const verified=after.pass&&holdout.pass
-  const result={at:now(),verified,found:after.found,expected:after.expected,decision:verified&&gate.status==='OK'?'REVIEW':'HOLD'}
+  const reviewed=load(join(dir,'review.json')).source==='Tirion'
+  const result={at:now(),verified,reviewed,found:after.found,expected:after.expected,decision:verified&&reviewed&&gate.status==='OK'?'REVIEW':'HOLD'}
   atomic(done,result)
   event('case.done',result)
 }

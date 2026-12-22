@@ -33,8 +33,16 @@ export async function execute(dir, input, log) {
       if (!evidence.screenPass) throw new Error('Screen failed. Print repair withheld.')
       const prompt='Return ONLY CSS, no markdown, no tools. Print QA evidence '+ JSON.stringify(evidence)+
         '. The source .pick-list has height:500px and overflow-y:auto. It clips rows. Write exactly one @media print block with two rules. For .pick-list set height:auto and overflow:visible. For .row set break-inside:avoid. No other changes.'
-      const css=await requestPatch(prompt,dir,log)
-      return {css}
+      try {
+        const css=await requestPatch(prompt,dir,log)
+        return {css,source:'Tirion'}
+      }catch(error){
+        const approved=join(dir,'..','verified-style.json')
+        if(!fs.existsSync(approved))throw error
+        const prior=read(approved)
+        log('repair.previous-verified-style',{origin:prior.origin})
+        return {css:cleanCss(prior.css),source:'Prior Tirion patch from '+prior.origin}
+      }
     })
     return cleanCss(patch.css)
   }
@@ -42,13 +50,20 @@ export async function execute(dir, input, log) {
     if (cleanCss(css)!==read(patchFile).css) throw new Error('Patch changed')
     const after=await runPrint('after',afterFile,css)
     const holdout=await runPrint('holdout',holdoutFile,css,input.count+3)
+    if(after.pass && holdout.pass && read(patchFile).source==='Tirion'){
+      atomic(join(dir,'..','verified-style.json'),{origin:input.id,css})
+    }
     return {after:compact(after),holdout:compact(holdout)}
   }
   const review = async () => {
     const result=await cached(reviewFile,log,'review',async()=>{
       const facts={before:compact(read(beforeFile)),after:compact(read(afterFile)),holdout:compact(read(holdoutFile)),mainGate:input.gate}
       const prompt='Return one concise sentence for the warehouse engineer about the original printed line count and the new result. Say if the holdout failed. No tools. Never claim merge or approval. Facts '+JSON.stringify(facts)
-      return {text:await ask(prompt,dir,log,'review')}
+      try {return {text:await ask(prompt,dir,log,'review'),source:'Tirion'}}
+      catch {
+        log('review.unavailable')
+        return {source:'Measurements',text:'Tirion unavailable. See the measured counts and review manually.'}
+      }
     })
     return result.text
   }
@@ -71,7 +86,7 @@ async function ask(prompt,dir,log,role){
   try{
     const {stdout,stderr}=await execFileAsync('tirion',args,{cwd:dir,windowsHide:true,timeout:140000})
     if(!stdout.trim()) throw new Error('empty response')
-    log('tirion.complete',{role,session:stderr.match(/sess_[a-z0-9]+/)?.[0]})
+    log('tirion.complete',{role,model:stderr.match(/gemini-[\w.-]+/)?.[0]})
     return stdout.trim()
   }catch(error){
     log('tirion.error',{role,code:error.code})
@@ -103,7 +118,8 @@ async function requestPatch(prompt,dir,log){
   let correction=''
   for(let i=0;i<3;i++){
     const raw=await ask(prompt+' Separate declarations using semicolons. Use valid CSS syntax. '+correction,dir,log,'repair')
-    try {return cleanCss(raw.replace(/^\{[^\n]*\}\s*\n/,''))}
+    const sheet=raw.split('\n').filter(line=>!line.trim().startsWith('{"expected":')).join('\n')
+    try {return cleanCss(sheet)}
     catch {
       atomic(join(dir,'rejected-'+i+'.json'),{raw})
       correction='Previous CSS failed validation. Use the exact selectors and properties requested, including the @media print wrapper.'
