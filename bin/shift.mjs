@@ -1,9 +1,11 @@
 import {mkdirSync,readFileSync,appendFileSync,existsSync,writeFileSync,unlinkSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {setTimeout as wait} from 'node:timers/promises'
-import {revision} from './revision.mjs'
-import {execute,atomic} from './control.mjs'
-import {readGate} from './gate.mjs'
+import {revision} from '../src/integrations/revision.mjs'
+import {execute} from '../src/workflow/case.mjs'
+import {atomic} from '../src/evidence/store.mjs'
+import {decide} from '../src/agents/decision.mjs'
+
 
 const now=()=>new Date().toISOString()
 const load=file=>JSON.parse(readFileSync(file,'utf8'))
@@ -52,20 +54,17 @@ async function processCase(m,job,index){
   if(m.revision!==revision())throw new Error('Source revision changed')
   mkdirSync(dir,{recursive:true})
   const event=(name,fields)=>log(name,{caseId:job.id,...fields})
-  const gate=await readGate(m.revision)
+  const inputFile=join(dir,'input.json')
+  const input=existsSync(inputFile)?load(inputFile):{...job,revision:m.revision}
+  atomic(inputFile,input)
+  if(JSON.stringify(input)!==JSON.stringify({...job,revision:m.revision}))throw new Error('Saved input changed')
+  await execute(dir,input,event)
+  const gate=load(join(dir,'gate.json'))
   m.gate=gate.status
   atomic(file,m)
-  atomic(join(dir,'gate.json'),gate)
-  event('sonar.checked',{status:gate.status,revision:gate.revision,issues:gate.issues?.length})
-  const inputFile=join(dir,'input.json')
-  const input=existsSync(inputFile)?load(inputFile):{...job,gate:gate.status}
-  atomic(inputFile,input)
-  await execute(dir,input,event)
-  const after=load(join(dir,'after.json'))
-  const holdout=load(join(dir,'holdout.json'))
-  const verified=after.pass&&holdout.pass
-  const reviewed=load(join(dir,'review.json')).source==='Tirion'
-  const result={at:now(),verified,reviewed,found:after.found,expected:after.expected,decision:verified&&reviewed&&gate.status==='OK'?'REVIEW':'HOLD'}
+  const evidence=Object.fromEntries(['before','after','holdout','review','patch'].map(k=>[k,load(join(dir,k+'.json'))]))
+  const verdict=decide({...evidence,input,gate,revision:m.revision})
+  const result={at:now(),...verdict,found:evidence.after.found,expected:evidence.after.expected}
   atomic(done,result)
   event('case.done',result)
 }

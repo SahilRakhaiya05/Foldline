@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {cleanCss} from '../control.mjs'
-import {revision} from '../revision.mjs'
+import {cleanCss} from '../src/agents/stylesheet.mjs'
+import {revision} from '../src/integrations/revision.mjs'
 test('links analysis to a real Git revision',()=>assert.match(revision(),/^[a-f0-9]{40}$/))
 test('candidate is constrained to print styling',()=>{
  const css=cleanCss('@media print {.pick-list { height:auto; overflow:visible } .row{ break-inside:avoid }}')

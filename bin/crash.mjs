@@ -10,7 +10,7 @@ const root='runs/'+id+'/'
 const digest=file=>createHash('sha256').update(readFileSync(root+'C001/'+file)).digest('hex')
 const proof=()=>['before/print.pdf','patch.json'].map(digest)
 async function invoke(mode){
-  const child=spawn(process.execPath,['shift.mjs',mode,id],{windowsHide:true,stdio:['ignore','pipe','inherit']})
+  const child=spawn(process.execPath,['bin/shift.mjs',mode,id],{windowsHide:true,stdio:['ignore','pipe','inherit']})
   const lines=createInterface({input:child.stdout})
   let interrupted=false
   lines.on('line',line=>{

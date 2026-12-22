@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtemp,rm} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {inspect,makeOrder} from '../engine.mjs'
+import {inspect,makeOrder} from '../src/inspection/engine.mjs'
 const css='@media print { .pick-list {height:auto;overflow:visible} .row {break-inside:avoid} }'
 test('a scrollable dispatch list loses rows on paper and reflows with print styles',async t=>{
  const dir=await mkdtemp(join(tmpdir(),'foldline-'))

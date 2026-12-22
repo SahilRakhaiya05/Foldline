@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 
 
-import {assetsFor} from './assets.mjs'
+import {assetsFor} from '../src/desk/assets.mjs'
 const RUNS_DIR = path.join(process.cwd(), 'runs');
 
 let assets = assetsFor([])
@@ -23,7 +23,7 @@ const read=async file=>JSON.parse(await fs.readFile(file,'utf8'))
 async function caseData(dir,id,job){
   const folder=path.join(dir,job.id)
   const result={id:job.id,path:'/runs/'+id+'/'+job.id}
-  for(const k of ['input','before','after','holdout','patch','review','done']){
+  for(const k of ['input','diagnosis','gate','before','after','holdout','patch','review','done']){
     result[k]=await read(path.join(folder,k+'.json')).catch(()=>null)
     if(result[k]?.rows)delete result[k].rows
   }
@@ -63,5 +63,4 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404)
   res.end()
 })
-server.listen(48125,'127.0.0.1',()=>console.log('Foldline http://127.0.0.1:48125'))
-
+server.listen(Number(process.env.FOLDLINE_PORT||48125),'127.0.0.1',()=>console.log('Foldline http://127.0.0.1:'+server.address().port))

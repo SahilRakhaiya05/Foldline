@@ -2,16 +2,19 @@
   "name": "foldline",
   "version": "1.0.0",
   "description": "Overnight print regression testing with Omega and Tirion",
-  "main": "shift.mjs",
+  "main": "bin/shift.mjs",
   "directories": {
     "test": "test"
   },
   "scripts": {
-    "test": "node --test",
-    "start": "node server.mjs",
-    "demo": "node shift.mjs demo",
-    "night": "node shift.mjs night",
-    "crash": "node crash.mjs"
+    "test": "node --test test/*.test.mjs",
+    "start": "node bin/server.mjs",
+    "demo": "node bin/shift.mjs demo",
+    "night": "node bin/shift.mjs night",
+    "crash": "node bin/crash.mjs",
+    "test:ui": "node test/ui-check.mjs",
+    "doctor": "node bin/doctor.mjs",
+    "audit": "node bin/audit.mjs"
   },
   "keywords": [],
   "author": "",

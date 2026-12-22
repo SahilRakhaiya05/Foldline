@@ -1,28 +1,13 @@
+import {buildCrew} from '../agents/crew.mjs'
 import {writeFileSync,renameSync,existsSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, agentStep, defineWorkflow, inputStep, outputStep, tool, toolStep } from '@future-agi/omega-core';
 
-export async function runCase({ dir, input, observe, repair, verify, review, log }) {
+export async function runCase({ dir, input, diagnose, observe, repair, verify, quality, review, log }) {
   const tools = new ToolRegistry();
   const providers = new ProviderRegistry();
 
-  // Register Models
-  providers.register({
-    id: 'repair-model',
-    supports: ['text'],
-    generate: async (req) => ({
-      content: await repair(req.messages.findLast(m => m.role === 'user').content)
-    })
-  });
-
-  providers.register({
-    id: 'review-model',
-    supports: ['text'],
-    generate: async (req) => ({
-      content: await review(req.messages.findLast(m => m.role === 'user').content)
-    })
-  });
-
+  const {diagnoseAgent,repairAgent,reviewAgent}=buildCrew({providers,diagnose,repair,review})
   // Register Tools
   tools.register(tool({
     name: 'observe',
@@ -38,20 +23,12 @@ export async function runCase({ dir, input, observe, repair, verify, review, log
     execute: ({ css }) => verify(css)
   }));
 
-  const repairAgent = {
-        id: 'repair',
-        name: 'Repair Agent',
-        model: 'repair-model',
-        instructions: 'Repair print CSS from evidence',
-        tools: []
-      }
-  const reviewAgent = {
-        id: 'review',
-        name: 'Review Agent',
-        model: 'review-model',
-        instructions: 'Review CSS verification results',
-        tools: []
-      }
+  tools.register(tool({
+    name:'quality',
+    description:'Look up the scanned Git revision, issue rules and SonarQube gate.',
+    inputSchema:{},
+    execute:quality
+  }))
   // Define Workflow
   const wf = defineWorkflow({
     id: 'foldline',
@@ -59,9 +36,11 @@ export async function runCase({ dir, input, observe, repair, verify, review, log
     steps: [
       inputStep(),
       toolStep('observe', 'observe', { arguments: {} }),
-      agentStep('repair', repairAgent, { input: 'Repair print CSS from evidence {{nodes.observe.content}}' }),
+      agentStep('diagnose', diagnoseAgent, { input: 'Measured baseline {{nodes.observe.content}}' }),
+      agentStep('repair', repairAgent, { input: 'Diagnosis {{nodes.diagnose.content}}. Baseline {{nodes.observe.content}}' }),
       toolStep('verify', 'verify', { arguments: { css: '{{nodes.repair.content}}' } }),
-      agentStep('review', reviewAgent, { input: 'Review {{nodes.verify.content}}' }),
+      toolStep('quality','quality',{arguments:{}}),
+      agentStep('review', reviewAgent, { input: 'Review {{nodes.verify.content}}. Source gate {{nodes.quality.content}}' }),
       outputStep('final', { inputFrom: 'nodes.review.content' })
     ]
   });
@@ -69,7 +48,7 @@ export async function runCase({ dir, input, observe, repair, verify, review, log
   const file=join(dir,"checkpoint.json");
   const runner = new AgentWorkflowRunner({
     runtime: new OmegaRuntime({ tools, providers }),
-    agents: [repairAgent,reviewAgent],
+    agents: [diagnoseAgent,repairAgent,reviewAgent],
     onEvent: (event) => {
       if(event.kind !== 'workflow.checkpointed') return
       const c = event.checkpoint
@@ -81,6 +60,11 @@ export async function runCase({ dir, input, observe, repair, verify, review, log
     journal:false
   })
   const checkpoint=existsSync(file) ? JSON.parse(readFileSync(file,'utf8')) : null
+  if(checkpoint && JSON.stringify(checkpoint.state.input)!==JSON.stringify(input)) throw new Error('Case inputs changed since the checkpoint')
+  if(checkpoint?.phase==='finished'){
+    log('omega.already-finished')
+    return {status:'succeeded'}
+  }
   if(checkpoint) log('omega.resume',{next:checkpoint.nextNodeIds})
   const result=checkpoint ? await runner.resume(wf.workflow,{input},{checkpoint}) : await runner.run(wf.workflow,{input})
   if(result.status!=='succeeded') {
@@ -88,4 +72,3 @@ export async function runCase({ dir, input, observe, repair, verify, review, log
   }
   return result
 }
-
