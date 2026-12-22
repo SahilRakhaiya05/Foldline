@@ -1,0 +1,12 @@
+node_modules/
+.tirion/
+.agents/
+.env*
+.scannerwork/
+.sonar/
+__pycache__/
+coverage/
+runs/
+*.log
+*.tmp
+test-output-tmp/
