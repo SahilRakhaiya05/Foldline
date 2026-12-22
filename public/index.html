@@ -1,25 +1,116 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Foldline · Print inspection</title><link rel="stylesheet" href="/styles.css"><script src="/dashboard.js" defer></script></head>
-<body>
-<header><div class="wrap bar"><div class="brand"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 36 36"><path fill="#ff704a" d="M2 3h32L2 35Z"/><path fill="#ffba85" d="M34 10v23H11Z"/><path fill="#142942" d="M18 3H2v16Z"/></svg>Foldline</div><span class="label">Dispatch print QA</span><a id="sonar" href="https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline" target="_blank" rel="noopener">SonarQube ↗</a></div></header>
-<main class="wrap">
-<section class="intro"><div><div class="label orange">Morning report &nbsp; / &nbsp; Omega + Tirion</div><h1>Proof desk<span>.</span></h1></div><div class="picker"><label for="runs">Shift</label><select id="runs" aria-label="Shift"></select><label for="cases">Order</label><select id="cases" aria-label="Order"></select></div></section>
-<section class="strip" aria-label="Run totals"><div><small>Elapsed</small><strong id="duration">—</strong></div><div><small>Orders checked</small><strong id="checked">—</strong></div><div><small>Lines recovered</small><strong id="recovered">—</strong></div><div><small>Main gate at check</small><strong id="gate">—</strong></div></section>
-<div class="desk"><section class="viewer">
-<div class="bar"><div class="switch"><button id="before" aria-pressed="true">Original</button><button id="after" aria-pressed="false">Repaired</button></div><a id="download" target="_blank" rel="noopener">Open PDF ↗</a></div>
-<div class="board"><img id="page" alt="Rendered dispatch PDF page" hidden><div id="empty">Waiting for a PDF</div></div>
-<div class="bar"><button id="prev" aria-label="Previous page">←</button><span id="number">No page yet</span><button id="next" aria-label="Next page">→</button></div>
-</section>
-<section class="panel"><div class="bar"><small id="case-label">Inspection</small><span id="status">Waiting</span></div>
-<h2 id="headline">No runs yet</h2><p id="summary">Run npm run demo to check a dispatch list.</p>
-<div class="track" id="track" aria-label="Printed row coverage"></div><p id="missing"></p>
-<h3>Independent replay</h3><p id="holdout">Pending</p>
-<h3>Tirion’s review</h3><p id="review">Pending</p>
-<details open><summary>Print stylesheet</summary><pre id="css">Waiting for a patch</pre></details>
-<div class="links"><a id="screen" target="_blank" rel="noopener">Screen ↗</a><a id="order" target="_blank" rel="noopener">Order data ↗</a><a id="other" target="_blank" rel="noopener">Holdout PDF ↗</a></div>
-</section></div>
-<section class="events"><div class="bar"><h3>Workflow journal</h3><small>Latest 8 events · local time</small></div><ol id="timeline"></ol></section>
-<footer>Controlled dispatch sample · Chrome PDF output · Review only, no automatic merges</footer>
-</main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Foldline · Print inspection</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/dashboard.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg aria-hidden="true" width="38" height="38" viewBox="0 0 36 36">
+            <path fill="#ff704a" d="M2 3h32L2 35Z" />
+            <path fill="#ffba85" d="M34 10v23H11Z" />
+            <path fill="#142942" d="M18 3H2v16Z" /></svg
+          >Foldline
+        </div>
+        <span class="label">Dispatch print QA</span
+        ><a
+          id="sonar"
+          href="https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline"
+          target="_blank"
+          rel="noopener"
+          >SonarQube ↗</a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <div class="label orange">Morning report &nbsp; / &nbsp; Omega + Tirion</div>
+          <h1>Proof desk<span>.</span></h1>
+        </div>
+        <div class="picker">
+          <label for="runs">Shift</label
+          ><select id="runs" aria-label="Shift"></select
+          ><label for="cases">Order</label
+          ><select id="cases" aria-label="Order"></select>
+        </div>
+      </section>
+      <section class="strip" aria-label="Run totals">
+        <div><small>Elapsed</small><strong id="duration">—</strong></div>
+        <div><small>Orders checked</small><strong id="checked">—</strong></div>
+        <div><small>Lines recovered</small><strong id="recovered">—</strong></div>
+        <div><small>Order gate</small><strong id="gate">—</strong></div>
+      </section>
+      <section id="handoffs" aria-label="Omega workflow"><ol></ol></section>
+      <div class="desk">
+        <section class="viewer">
+          <div class="bar">
+            <div class="switch">
+              <button id="before" aria-pressed="true">Original</button
+              ><button id="after" aria-pressed="false">Repaired</button>
+            </div>
+            <a id="download" target="_blank" rel="noopener">Open PDF ↗</a>
+          </div>
+          <div class="board">
+            <div class="paper">
+              <div hidden id="highlight"></div>
+              <img id="page" alt="Rendered dispatch PDF page" hidden />
+            </div>
+            <div id="empty">Waiting for a PDF</div>
+          </div>
+          <div class="bar">
+            <button id="prev" aria-label="Previous page">←</button
+            ><span id="number">No page yet</span><button id="next" aria-label="Next page">→</button>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="bar">
+            <small id="case-label">Inspection</small><span id="status">Waiting</span>
+          </div>
+          <h2 id="headline">No runs yet</h2>
+          <p id="summary">Run npm run demo to check a dispatch list.</p>
+          <div class="track" id="track" aria-label="Printed row coverage"></div>
+          <p id="missing"></p>
+          <div id="trace">
+            <label for="line">Trace a missing line</label
+            ><select id="line"></select
+            ><button id="locate">Locate in repair &rarr;</button>
+          </div>
+          <p id="reason" role="status"></p>
+          <h3>Independent replay</h3>
+          <p id="holdout">Pending</p>
+          <details id="diagnostic">
+            <summary>Diagnosis</summary>
+            <p id="why"></p>
+          </details>
+          <h3>Tirion’s review</h3>
+          <p id="review">Pending</p>
+          <details open>
+            <summary>Print stylesheet</summary>
+            <pre id="css">Waiting for a patch</pre>
+          </details>
+          <div class="links">
+            <a id="screen" target="_blank" rel="noopener">Screen ↗</a
+            ><a id="order" target="_blank" rel="noopener">Order data ↗</a
+            ><a id="other" target="_blank" rel="noopener">Holdout PDF ↗</a>
+          </div>
+        </section>
+      </div>
+      <section class="events">
+        <div class="bar">
+          <h3>Workflow journal</h3>
+          <small>Latest 8 events · local time</small>
+        </div>
+        <ol id="timeline"></ol>
+      </section>
+      <footer>
+        Controlled dispatch sample · Chrome PDF output · Review only, no automatic merges
+      </footer>
+    </main>
+  </body>
+</html>

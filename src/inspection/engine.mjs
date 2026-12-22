@@ -1,24 +1,24 @@
-import fs from 'fs/promises';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { execFile } from 'child_process';
-import { promisify } from 'util';
-import { chromium } from 'playwright';
+import fs from 'fs/promises'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { execFile } from 'child_process'
+import { promisify } from 'util'
+import { chromium } from 'playwright'
 
-const execFileAsync = promisify(execFile);
+const execFileAsync = promisify(execFile)
 
 const CATALOG = [
-  "Handcrafted Ceramic Stoneware Teapot with Bamboo Handle and Reactive Glaze",
-  "Artisan Hand-Woven Alpaca Wool Throw Blanket in Sage and Terracotta",
-  "Reclaimed Olive Wood Serving Board with Resin Inlay and Organic Edges",
-  "Hammered Solid Copper Measuring Cups with Vintage Brass Rivets",
-  "Small-Batch Botanical Lavender & Wild Honey Scented Soy Wax Candle",
-  "Hand-Carved Walnut Mortar and Pestle for Spices and Fresh Herbs",
-  "Organic Linen Table Runner with Hand-Embroidered Hemstitch Detailing",
-  "Blown Glass Decanter with Stopper and Geometric Faceted Cut Pattern",
-  "Woven Jute and Organic Cotton Storage Basket with Sturdy Leather Handles",
-  "Forged High-Carbon Steel Chef Knife with Rosewood Handle Guard"
-];
+  'Handcrafted Ceramic Stoneware Teapot with Bamboo Handle and Reactive Glaze',
+  'Artisan Hand-Woven Alpaca Wool Throw Blanket in Sage and Terracotta',
+  'Reclaimed Olive Wood Serving Board with Resin Inlay and Organic Edges',
+  'Hammered Solid Copper Measuring Cups with Vintage Brass Rivets',
+  'Small-Batch Botanical Lavender & Wild Honey Scented Soy Wax Candle',
+  'Hand-Carved Walnut Mortar and Pestle for Spices and Fresh Herbs',
+  'Organic Linen Table Runner with Hand-Embroidered Hemstitch Detailing',
+  'Blown Glass Decanter with Stopper and Geometric Faceted Cut Pattern',
+  'Woven Jute and Organic Cotton Storage Basket with Sturdy Leather Handles',
+  'Forged High-Carbon Steel Chef Knife with Rosewood Handle Guard',
+]
 
 function escapeHtml(str) {
   return String(str)
@@ -26,37 +26,41 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/'/g, '&#39;')
 }
 
 export function makeOrder(count, seed = 1) {
-  const order = [];
+  const order = []
   for (let i = 0; i < count; i++) {
-    const s = seed + i * 1.5;
-    const rng = Math.abs(Math.sin(s * 9999 + 123));
-    const catIdx = i % CATALOG.length;
-    const idNum = String(i + 1).padStart(3, '0');
-    const skuNum = String((i % 99) + 1).padStart(3, '0');
-    const qty = 1 + Math.floor(rng * 10);
+    const s = seed + i * 1.5
+    const rng = Math.abs(Math.sin(s * 9999 + 123))
+    const catIdx = i % CATALOG.length
+    const idNum = String(i + 1).padStart(3, '0')
+    const skuNum = String((i % 99) + 1).padStart(3, '0')
+    const qty = 1 + Math.floor(rng * 10)
     order.push({
       id: `L${idNum}`,
       sku: `SKU${skuNum}`,
       qty,
-      name: CATALOG[catIdx]
-    });
+      name: CATALOG[catIdx],
+    })
   }
-  return order;
+  return order
 }
 
 function buildHTML(order, css) {
-  const rows = order.map(item => `
+  const rows = order
+    .map(
+      (item) => `
     <div class="row">
       <div class="cell id">${escapeHtml(item.id)}</div>
       <div class="cell sku">${escapeHtml(item.sku)}</div>
       <div class="cell qty">${escapeHtml(item.qty)}</div>
       <div class="cell name">${escapeHtml(item.name)}</div>
     </div>
-  `).join('');
+  `,
+    )
+    .join('')
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -122,58 +126,65 @@ ${css || ''}
     ${rows}
   </div>
 </body>
-</html>`;
+</html>`
 }
 
 export async function inspect(order, css, outDir, format = 'A4') {
-  await fs.mkdir(outDir, { recursive: true });
-  await fs.writeFile(path.join(outDir, 'order.json'), JSON.stringify(order, null, 2));
+  await fs.mkdir(outDir, { recursive: true })
+  await fs.writeFile(path.join(outDir, 'order.json'), JSON.stringify(order, null, 2))
 
-  let browser;
+  let browser
   try {
-    browser = await chromium.launch({ channel: 'chrome', headless: true });
-    const page = await browser.newPage();
-    const html = buildHTML(order, css);
-    await page.setContent(html, { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
+    browser = await chromium.launch({ channel: 'chrome', headless: true })
+    const page = await browser.newPage()
+    const html = buildHTML(order, css)
+    await page.setContent(html, { waitUntil: 'load' })
+    await page.evaluate(() => document.fonts.ready)
 
     const screenPass = await page.evaluate(async (expectedOrder) => {
-      const pickList = document.querySelector('.pick-list');
-      const rows = document.querySelectorAll('.row');
-      if (!pickList || rows.length !== expectedOrder.length) return false;
+      const pickList = document.querySelector('.pick-list')
+      const rows = document.querySelectorAll('.row')
+      if (!pickList || rows.length !== expectedOrder.length) return false
 
       for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
-        const item = expectedOrder[i];
-        const id = row.querySelector('.id')?.textContent?.trim();
-        const sku = row.querySelector('.sku')?.textContent?.trim();
-        const qty = row.querySelector('.qty')?.textContent?.trim();
-        const name = row.querySelector('.name')?.textContent?.trim();
+        const row = rows[i]
+        const item = expectedOrder[i]
+        const id = row.querySelector('.id')?.textContent?.trim()
+        const sku = row.querySelector('.sku')?.textContent?.trim()
+        const qty = row.querySelector('.qty')?.textContent?.trim()
+        const name = row.querySelector('.name')?.textContent?.trim()
 
-        if (id !== String(item.id) || sku !== String(item.sku) ||
-            qty !== String(item.qty) || name !== String(item.name)) {
-          return false;
+        if (
+          id !== String(item.id) ||
+          sku !== String(item.sku) ||
+          qty !== String(item.qty) ||
+          name !== String(item.name)
+        ) {
+          return false
         }
       }
 
-      pickList.scrollTop = pickList.scrollHeight;
-      await new Promise(resolve => setTimeout(resolve, 50));
-      pickList.scrollTop = 0;
-      return true;
-    }, order);
+      pickList.scrollTop = pickList.scrollHeight
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      pickList.scrollTop = 0
+      return true
+    }, order)
 
-    await page.screenshot({ path: path.join(outDir, 'screen.png'), fullPage: true });
-    await page.pdf({ path: path.join(outDir, 'print.pdf'), printBackground: true, format });
+    await page.screenshot({ path: path.join(outDir, 'screen.png'), fullPage: true })
+    await page.pdf({ path: path.join(outDir, 'print.pdf'), printBackground: true, format })
 
-    const scriptPath = fileURLToPath(new URL('./verify.py', import.meta.url));
-    const { stdout } = await execFileAsync('python', [scriptPath], { cwd: outDir, windowsHide: true });
-    const verifier = JSON.parse(stdout);
-    const pass = Boolean(verifier.pass && screenPass);
+    const scriptPath = fileURLToPath(new URL('./verify.py', import.meta.url))
+    const { stdout } = await execFileAsync('python', [scriptPath], {
+      cwd: outDir,
+      windowsHide: true,
+    })
+    const verifier = JSON.parse(stdout)
+    const pass = Boolean(verifier.pass && screenPass)
 
-    return { ...verifier, screenPass, pass };
+    return { ...verifier, screenPass, pass }
   } finally {
     if (browser) {
-      await browser.close();
+      await browser.close()
     }
   }
 }

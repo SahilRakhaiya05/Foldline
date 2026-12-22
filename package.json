@@ -7,14 +7,15 @@
     "test": "test"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test test/*.test.mjs && python -m unittest discover -s test",
     "start": "node bin/server.mjs",
     "demo": "node bin/shift.mjs demo",
     "night": "node bin/shift.mjs night",
     "crash": "node bin/crash.mjs",
     "test:ui": "node test/ui-check.mjs",
     "doctor": "node bin/doctor.mjs",
-    "audit": "node bin/audit.mjs"
+    "audit": "node bin/audit.mjs",
+    "format:check": "prettier --check bin src public test"
   },
   "keywords": [],
   "author": "",
@@ -31,5 +32,8 @@
   },
   "engines": {
     "node": ">=22.18.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }
