@@ -1,5 +1,5 @@
 import { existsSync, realpathSync } from 'node:fs'
-import { join, isAbsolute } from 'node:path'
+import { join, isAbsolute, delimiter, normalize } from 'node:path'
 import { homedir } from 'node:os'
 
 /** Resolve trusted desktop tools once, independently of any checkout being inspected. */
@@ -24,6 +24,19 @@ export function executable(name) {
         join(homedir(), '.local/bin'),
         join(homedir(), '.tirion/bin'),
       ]
+  const rank = (dir) => {
+    const configured = (process.env.PATH || '')
+      .split(delimiter)
+      .filter(Boolean)
+      .map((p) =>
+        normalize(p)
+          .replace(/[\\/]+$/, '')
+          .toLowerCase(),
+      )
+    const idx = configured.indexOf(normalize(dir).toLowerCase())
+    return idx === -1 ? Infinity : idx
+  }
+  dirs.sort((a, b) => rank(a) - rank(b))
   if (name === 'python' && process.env.VIRTUAL_ENV)
     dirs.unshift(join(process.env.VIRTUAL_ENV, windows ? 'Scripts' : 'bin'))
   const binary = windows ? name + '.exe' : name === 'python' ? 'python3' : name
@@ -33,5 +46,5 @@ export function executable(name) {
     throw new Error(
       'Configure FOLDLINE_' + name.toUpperCase() + ' with an absolute executable path',
     )
-  return realpathSync(match)
+  return name === 'python' ? match : realpathSync(match)
 }

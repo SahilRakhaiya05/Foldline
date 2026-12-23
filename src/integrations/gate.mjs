@@ -1,13 +1,15 @@
 export async function readGate(revision, project = 'SahilRakhaiya05_Foldline') {
   if (!project) return { status: 'UNCONFIGURED' }
-  const KEY = encodeURIComponent(project)
-  const baseUrl = 'https://sonarcloud.io/api'
-  const signal = AbortSignal.timeout(12000)
-
+  if (!/^[a-zA-Z0-9_.:-]{1,200}$/.test(project)) return { status: 'INVALID' }
+  const analysis = new URL('https://sonarcloud.io/api/project_analyses/search')
+  analysis.searchParams.set('project', project)
+  analysis.searchParams.set('ps', '1')
+  const gate = new URL('https://sonarcloud.io/api/qualitygates/project_status')
+  const issuesUrl = new URL('https://sonarcloud.io/api/issues/search?resolved=false&ps=10')
+  issuesUrl.searchParams.set('componentKeys', project)
+  const request = { signal: AbortSignal.timeout(12000), redirect: 'error' }
   try {
-    const analysisRes = await fetch(`${baseUrl}/project_analyses/search?project=${KEY}&ps=1`, {
-      signal,
-    })
+    const analysisRes = await fetch(analysis, request)
     const { analyses } = await analysisRes.json()
     if (!analyses || analyses.length === 0) return { status: 'UNAVAILABLE' }
 
@@ -15,13 +17,11 @@ export async function readGate(revision, project = 'SahilRakhaiya05_Foldline') {
     if (!/^[a-z0-9_-]{8,100}$/i.test(latest.key)) return { status: 'UNAVAILABLE' }
     if (latest.revision !== revision) return { status: 'STALE', revision: latest.revision }
 
+    gate.searchParams.set('analysisId', latest.key)
     const [statusRes, issuesRes] = await Promise.all([
-      fetch(`${baseUrl}/qualitygates/project_status?analysisId=${encodeURIComponent(latest.key)}`, {
-        signal,
-      }),
-      fetch(`${baseUrl}/issues/search?componentKeys=${KEY}&resolved=false&ps=10`, { signal }),
+      fetch(gate, request),
+      fetch(issuesUrl, request),
     ])
-
     const { projectStatus } = await statusRes.json()
     const { issues } = await issuesRes.json()
 
@@ -34,7 +34,7 @@ export async function readGate(revision, project = 'SahilRakhaiya05_Foldline') {
         line: i.textRange?.startLine,
         message: i.message,
       })),
-      url: `https://sonarcloud.io/dashboard?id=${KEY}`,
+      url: `https://sonarcloud.io/dashboard?id=${encodeURIComponent(project)}`,
     }
   } catch (e) {
     return { status: 'UNAVAILABLE', error: e.message }

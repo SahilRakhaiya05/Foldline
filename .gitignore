@@ -10,3 +10,4 @@ runs/
 *.log
 *.tmp
 test-output-tmp/
+repository-runs/

@@ -17,7 +17,9 @@
     "audit": "node bin/audit.mjs",
     "format:check": "prettier --check bin src public test",
     "order": "node bin/shift.mjs order",
-    "recheck": "node bin/recheck.mjs"
+    "recheck": "node bin/recheck.mjs",
+    "inspect": "node bin/inspect.mjs",
+    "propose": "node bin/propose.mjs"
   },
   "keywords": [],
   "author": "",
@@ -29,6 +31,7 @@
     "@future-agi/omega-memory": "^1.9.0",
     "@future-agi/omega-sdk": "^1.9.0",
     "@sonar/scan": "^5.1.0",
+    "diff": "^9.0.0",
     "playwright": "^1.66.1",
     "postcss": "^8.5.35"
   },
