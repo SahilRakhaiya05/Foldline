@@ -1,5 +1,7 @@
 # Foldline
 
+[![Document checks](https://github.com/SahilRakhaiya05/Foldline/actions/workflows/document-qa.yml/badge.svg?branch=main)](https://github.com/SahilRakhaiya05/Foldline/actions/workflows/document-qa.yml) · [Install on GitHub](docs/github.md) · [View an actual scan](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639)
+
 **An invoice can show the right total while leaving 17 of 24 items off the printout.** Foldline found that failure in its storefront example, proposed a print-only repair with Tirion, and used Omega to verify the change on A4 and Letter. See [the draft PR and its three PDFs](https://github.com/SahilRakhaiya05/Foldline/pull/1).
 
 [Inspect a real repository](docs/repositories.md) · [Recorded repair](evidence/repo-1798040706103/report.json) · [Overnight run and limitations](evidence/night-20261222174108715/README.md)
@@ -7,6 +9,28 @@
 [Recorded journal](evidence/crash-1797962768507/events.jsonl) · [System design](docs/architecture.md) · [Tirion build record](docs/build.md) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline) · [MIT](LICENSE)
 
 ![Foldline landing page with the recorded drill selected](docs/overview.png)
+
+## Check your own repository on every push
+
+From a Foldline checkout, run **npm run integrate -- ../shop**. Replace shop with a new or existing Git repository. Review the generated file in shop, then commit and push it there.
+
+~~~sh
+cd ../shop
+git add .github/workflows/document-qa.yml
+git commit -m "Check printed documents on push"
+git push
+~~~
+
+Open **Actions → Foldline** for the summary and downloadable proof. Branch checks run without model credentials. For example, when a change clips the [storefront invoice](examples/storefront/invoice.html), the [first hosted report](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639) shows 118 missing tokens and a missing required phrase. A local repair replay recovered all 188 expected tokens on A4 and Letter and found the existing draft for the same file.
+
+| What you want | Setup |
+| --- | --- |
+| Check tracked documents on push | [Install the pinned workflow](docs/github.md#install-in-an-existing-repository) |
+| See the failure in a new project | [Copy the invoice and three expectations](docs/github.md#try-a-new-project-with-a-known-failure) |
+| Fail a check on missing content | Set the Actions variable **FOLDLINE_STRICT** to **true** |
+| Open verified draft PRs automatically | [Choose the local worker or a protected GitHub environment](docs/github.md#choose-one-repair-worker) |
+
+A repair needs a matching, passing SonarQube Cloud analysis and a configured Tirion provider. Omega coordinates diagnosis, a restricted print-only CSS change, two independent paper sizes and a review. Only the default branch can trigger automatic publishing. Nothing merges automatically. The [GitHub guide](docs/github.md) covers permissions, privacy, troubleshooting and the complete workflow diagram.
 
 ## Get started in a minute
 

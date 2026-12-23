@@ -1,5 +1,7 @@
 # Inspect a document repository
 
+For continuous checks, see [install on GitHub](github.md).
+
 [Home](../README.md) · [Example draft pull request](https://github.com/SahilRakhaiya05/Foldline/pull/1) · [Invoice run log](../evidence/repo-1798040706103/events.jsonl)
 
 ## What a team gets

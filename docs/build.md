@@ -48,3 +48,7 @@ Tirion generated the first drafts of [file discovery](../src/repo/discover.mjs),
 [This recorded run](../evidence/repo-1798040706103/events.jsonl) shows three distinct headless Tirion calls inside Omega on a clean checkout. The first repair run produced valid printouts while SonarQube reported an error. That result stayed on hold. A later run on the corrected revision obtained an OK analysis before preparing [the public draft](https://github.com/SahilRakhaiya05/Foldline/pull/1).
 
 For an external compatibility check, the scanner also read [Sparksuite's invoice](https://github.com/sparksuite/simple-html-invoice-template/blob/7d74fe34c862b7712f1a23a3f12147a4a8bd53e1/invoice.html). It matched 50 of 50 normalized screen tokens but recorded an unavailable remote asset and one missing image alt attribute. The outcome was CHECK LAYOUT. No files were edited or published to that project.
+
+## GitHub integration
+
+Tirion generated the first installer and report drafts using Gemini Flash Lite. Review added directory checks, idempotent installation, an explicit list of public fields and tests for unusual filenames. GitHub Actions ran the read-only check on a real push. The local worker exercised the Omega repair graph against the default branch. See the [measured example](github.md#what-actually-ran).

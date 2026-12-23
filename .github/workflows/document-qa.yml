@@ -13,13 +13,28 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
+      findings: ${{ steps.scan.outputs.findings }}
       eligible: ${{ steps.scan.outputs.eligible }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - id: scan
-        uses: SahilRakhaiya05/Foldline@220161aaab733d85eb8e5b055e6f56c8c38a0082
+        uses: SahilRakhaiya05/Foldline@a9c68bce49e2254ef12c49bdb03e593c481a812b
+
+  document-policy:
+    needs: check
+    if: vars.FOLDLINE_STRICT == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Confirm there are no document findings
+        env:
+          FINDINGS: ${{ needs.check.outputs.findings }}
+        run: |
+          echo "Foldline found $FINDINGS potential document failures. See the check job for details."
+          test "$FINDINGS" = 0
 
   repair:
     needs: check
@@ -41,7 +56,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: SahilRakhaiya05/Foldline@220161aaab733d85eb8e5b055e6f56c8c38a0082
+      - uses: SahilRakhaiya05/Foldline@a9c68bce49e2254ef12c49bdb03e593c481a812b
         with:
           mode: repair
           sonar: ${{ vars.FOLDLINE_SONAR_PROJECT }}

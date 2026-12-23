@@ -6,6 +6,118 @@
         "FL-1024",
         "$1327.80"
       ]
+    },
+    "AGENTS.md": {
+      "required": [
+        "Never grant tools to the CSS proposer"
+      ]
+    },
+    "README.md": {
+      "required": [
+        "Foldline",
+        "Tirion",
+        "Omega"
+      ]
+    },
+    "docs/architecture.md": {
+      "required": [
+        "Foldline engineering notes"
+      ]
+    },
+    "docs/build.md": {
+      "required": [
+        "Build record"
+      ]
+    },
+    "docs/github.md": {
+      "required": [
+        "Automatic document checks",
+        "FOLDLINE_REPAIR"
+      ]
+    },
+    "docs/repositories.md": {
+      "required": [
+        "Inspect a document repository"
+      ]
+    },
+    "evidence/repo-1798040706103/report.md": {
+      "required": [
+        "Repository print inspection",
+        "examples/storefront/invoice.html"
+      ]
+    },
+    "evidence/night-20261222174108715/README.md": {
+      "required": [
+        "Overnight dispatch run"
+      ]
+    },
+    "requirements.txt": {
+      "required": [
+        "PyMuPDF"
+      ]
+    },
+    "public/fonts/instrument-LICENSE.txt": {
+      "required": [
+        "Copyright",
+        "SIL OPEN FONT LICENSE"
+      ]
+    },
+    "public/fonts/manrope-LICENSE.txt": {
+      "required": [
+        "Copyright",
+        "SIL OPEN FONT LICENSE"
+      ]
+    },
+    "public/fonts/plex-LICENSE.txt": {
+      "required": [
+        "Copyright",
+        "SIL OPEN FONT LICENSE"
+      ]
+    },
+    "evidence/repo-1798040706103/D001/before/print.pdf": {
+      "required": [
+        "Invoice FL-1042",
+        "FL-1024",
+        "Balance due",
+        "$1327.80"
+      ]
+    },
+    "evidence/crash-1797962768507/C001/before/print.pdf": {
+      "required": [
+        "Warehouse Dispatch List",
+        "Packing Instructions",
+        "Candle"
+      ]
+    },
+    "evidence/repo-1798040706103/D001/after/print.pdf": {
+      "required": [
+        "Invoice FL-1042",
+        "FL-1024",
+        "Balance due",
+        "$1327.80"
+      ]
+    },
+    "evidence/crash-1797962768507/C001/after/print.pdf": {
+      "required": [
+        "Warehouse Dispatch List",
+        "Packing Instructions",
+        "Candle"
+      ]
+    },
+    "evidence/repo-1798040706103/D001/holdout/print.pdf": {
+      "required": [
+        "Invoice FL-1042",
+        "FL-1024",
+        "Balance due",
+        "$1327.80"
+      ]
+    },
+    "evidence/crash-1797962768507/C001/holdout/print.pdf": {
+      "required": [
+        "Warehouse Dispatch List",
+        "Packing Instructions",
+        "Geometric Faceted Cut"
+      ]
     }
   }
 }

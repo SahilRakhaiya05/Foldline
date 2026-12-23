@@ -34,8 +34,8 @@
       <h1>From source <em>to paper.</em></h1>
       <p>Inspect tracked documents, compare renders and download a verified print patch.</p>
       <div class="controls">
-        <label for="scans">Inspection</label
-        ><select id="scans"></select
+        <label for="scans">Inspection</label>
+        <select id="scans"></select
         ><button id="refresh">Refresh</button><small id="commit"></small>
       </div>
       <div id="empty-state" hidden>
@@ -47,6 +47,21 @@
         <aside id="documents" aria-label="Files"></aside>
         <section id="result" aria-live="polite"></section>
       </div>
+      <details>
+        <summary>Check every GitHub push</summary>
+        <p>
+          From the Foldline checkout, install the workflow in your project. Review the file, commit
+          it in that project and push.
+        </p>
+        <pre>npm run integrate -- ../shop</pre>
+        <p>
+          Open Actions → Foldline for the report. For verified draft PRs, choose a local worker or a
+          protected GitHub environment in the
+          <a href="https://github.com/SahilRakhaiya05/Foldline/blob/main/docs/github.md"
+            >installation guide ↗</a
+          >.
+        </p>
+      </details>
       <details>
         <summary>How to inspect another repository</summary>
         <p>
