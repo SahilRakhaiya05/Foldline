@@ -1,0 +1,11 @@
+{
+  "documents": {
+    "examples/storefront/invoice.html": {
+      "required": [
+        "FL-1001",
+        "FL-1024",
+        "$1327.80"
+      ]
+    }
+  }
+}
