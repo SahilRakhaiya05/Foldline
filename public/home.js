@@ -18,7 +18,9 @@ async function refresh() {
       : data.completed
         ? 'Completed shift'
         : 'Shift in progress'
-    el('activity').classList.add('connected')
+    const interrupted = data.audit && !data.audit.uninterruptedNight
+    if (interrupted) el('activity').textContent = 'Shift needs review'
+    el('activity').classList.toggle('connected', !interrupted)
     el('run').href = '/desk?run=' + data.id
     el('run').textContent = data.id.split('-')[0] + ' / ' + data.revision.slice(0, 7) + ' ↗'
     el('checks').textContent = data.checked + ' / ' + data.total

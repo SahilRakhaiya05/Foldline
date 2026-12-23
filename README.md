@@ -1,12 +1,47 @@
 # Foldline
 
-**A dispatch list can pass every screen check and still leave items off the printed page.** Foldline prints the same document in Chrome, identifies exactly which order lines disappeared, and asks Tirion for a print-only repair. Omega coordinates the replay and saves enough evidence for an engineer to review the change.
+**An invoice can show the right total while leaving 17 of 24 items off the printout.** Foldline found that failure in its storefront example, proposed a print-only repair with Tirion, and used Omega to verify the change on A4 and Letter. See [the draft PR and its three PDFs](https://github.com/SahilRakhaiya05/Foldline/pull/1).
+
+[Inspect a real repository](docs/repositories.md) · [Recorded repair](evidence/repo-1798040706103/report.json) · [Overnight run and limitations](evidence/night-20261222174108715/README.md)
 
 [Recorded journal](evidence/crash-1797962768507/events.jsonl) · [System design](docs/architecture.md) · [Tirion build record](docs/build.md) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline) · [MIT](LICENSE)
 
 ![Foldline landing page with the recorded drill selected](docs/overview.png)
 
-## Inspect the result in one minute
+## Get started in a minute
+
+Use Git and Node 24. This opens the included examples without a provider, model charges or a new overnight job.
+
+~~~sh
+git clone https://github.com/SahilRakhaiya05/Foldline.git
+cd Foldline
+npm ci
+npm start
+~~~
+
+Open [Repositories](http://127.0.0.1:48125/repositories) to inspect the recorded invoice. Select **Show page 2** to see FL-1024. The original contains 70 of 188 expected text tokens. The two repaired outputs contain all 188. Page headers may repeat, so these counts measure expected content recovered, not total words printed.
+
+![Repository inspection with A4 and Letter evidence](docs/repository-desk.png)
+
+### Inspect another checkout
+
+With Google Chrome and Python including PyMuPDF installed, open a second terminal in Foldline. Use a trusted local Git checkout. Run the first two commands without a model. Refresh the repository desk afterward.
+
+~~~sh
+python -m pip install -r requirements.txt
+npm run inspect -- ../shop --list
+npm run inspect -- ../shop
+~~~
+
+For a reproducible repair use the fictional example in this checkout and a configured Tirion provider.
+
+~~~sh
+npm run inspect -- . --file examples/storefront/invoice.html --repair --sonar SahilRakhaiya05_Foldline
+~~~
+
+Only supported static HTML overflow gets an automatic source patch. PDF, Office and text checks can use required phrases. Dynamic templates need an export. The [full guide](docs/repositories.md) includes the file matrix, installation settings, failure cases and the explicit draft PR command. The CLI writes candidates under repository-runs and leaves the target checkout unchanged.
+
+## Dispatch drill
 
 A fixed-height list worked on screen. In the recorded drill Chrome printed the first 11 of 25 rows. The printout omitted 14 order lines, including two units of SKU025. After repair, line L025 appears on page two. The independent replay added three more rows to check that the fix still worked past the original page boundary.
 
@@ -18,16 +53,7 @@ A fixed-height list worked on screen. In the recorded drill Chrome printed the f
 
 **The recorded decision was HOLD.** The document checks passed. SonarQube had analyzed a different commit, so the [decision](evidence/crash-1797962768507/C001/done.json) withheld the change. The [gate result](evidence/crash-1797962768507/C001/gate.json) and [tested commit](https://github.com/SahilRakhaiya05/Foldline/commit/35a34bef8fcf244b906099b49c6e54a9f976518b) explain why. Foldline never merges or dispatches an order.
 
-### Open the recorded example
-
-Use Node 24 and npm in a Git checkout. The local site includes a real recorded drill. Browsing it requires no model provider or cloud credentials.
-
-~~~sh
-git clone --branch agent-upgrades https://github.com/SahilRakhaiya05/Foldline.git
-cd Foldline
-npm ci
-npm start
-~~~
+### Follow a missing dispatch row
 
 Open [the landing page](http://127.0.0.1:48125/), choose L025 in the example and follow **Locate this row in the PDF**. The [proof desk](http://127.0.0.1:48125/desk?run=crash-1797962768507&line=L025) shows the exact row crop, original PDF, proposed CSS and decision. Download the report for the full queue. A recorded drill is labelled separately from a local shift.
 
@@ -90,11 +116,11 @@ Run each scenario independently.
 
 The current graph normally requests three Tirion responses per repairable order, with up to three CSS attempts in total. Keep the machine powered and online. The scheduler waits between distinct orders and records each wait. No simulated clock is used.
 
-The overnight worker launched on [c272bb0](https://github.com/SahilRakhaiya05/Foldline/commit/c272bb07cbbaa99a966cd024773f1130641cb304) used the earlier two-agent graph. This branch adds diagnosis and an explicit quality tool. The included [crash record](evidence/crash-1797962768507/recovery.json) documents a separate three-agent drill. No completed six-hour result is claimed here.
+The overnight worker launched on [c272bb0](https://github.com/SahilRakhaiya05/Foldline/commit/c272bb07cbbaa99a966cd024773f1130641cb304) used the earlier two-agent graph. This branch adds diagnosis and an explicit quality tool. The included [crash record](evidence/crash-1797962768507/recovery.json) documents a separate three-agent drill. The [overnight report](evidence/night-20261222174108715/README.md) records 36 decisions and two timeouts. Its longest gap was 8 hours 54 minutes. The run does not establish six consecutive hours of unattended work.
 
 ## Scope and credits
 
-Foldline tests one included dispatch template. The checker validates line IDs, SKUs and quantities, and samples contrast. It cannot certify every description, a physical printer or an arbitrary customer application. Orders without a supported print defect are escalated. A model response cannot authorize release.
+The structured dispatch workflow tests one included template. Repository mode looks for printable documents across Git checkouts. The checker validates line IDs, SKUs and quantities, and samples contrast. It cannot certify every description, a physical printer or an arbitrary customer application. Orders without a supported print defect are escalated. A model response cannot authorize release.
 
 Tirion was the main coding tool. Codex assisted research, prompting, integration, interface design, corrections, verification and run operation. See [the build record](docs/build.md) and [Omega's crash-safe workflow example](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow). Built for [Night Shift](https://www.wemakedevs.org/hackathons/nightshift).
 

@@ -1,0 +1,117 @@
+{
+  "id": "repo-1798040706103",
+  "revision": "2e35a3defa56195a3960af55ea52026d42b72fb2",
+  "repair": true,
+  "sonar": "SahilRakhaiya05_Foldline",
+  "started": "2026-12-23T15:45:06.104Z",
+  "planned": 1,
+  "results": [
+    {
+      "file": "examples/storefront/invoice.html",
+      "kind": "invoice",
+      "format": "html",
+      "id": "D001",
+      "required": [
+        "FL-1001",
+        "FL-1024",
+        "$1327.80"
+      ],
+      "decision": "REVIEW",
+      "before": {
+        "pages": 1,
+        "expected": 188,
+        "found": 70,
+        "extracted": 70,
+        "missingCount": 118,
+        "examples": [
+          "invoice",
+          "fl",
+          "shipping",
+          "1",
+          "4"
+        ],
+        "blankPages": [],
+        "requiredMissing": [
+          "FL-1024"
+        ],
+        "comparable": true,
+        "replacementGlyphs": 0,
+        "pass": false,
+        "selector": ".items",
+        "amountCheck": true,
+        "scripts": 0,
+        "missingAlt": 0,
+        "horizontalOverflow": false,
+        "blocked": 0,
+        "screenHash": "8d47f576ec160efdcb1522aa54046a5471c78564d09547d3ac0f7c581dfa6b45",
+        "artifactHash": "fddf897ca2379e13f4967d907fc93d5a68db92575353cf353bf4dc74217047fe",
+        "paper": "A4"
+      },
+      "canRepair": true,
+      "after": {
+        "pages": 2,
+        "expected": 188,
+        "found": 188,
+        "extracted": 192,
+        "missingCount": 0,
+        "examples": [],
+        "blankPages": [],
+        "requiredMissing": [],
+        "comparable": true,
+        "replacementGlyphs": 0,
+        "pass": true,
+        "selector": ".items",
+        "amountCheck": true,
+        "scripts": 0,
+        "missingAlt": 0,
+        "horizontalOverflow": false,
+        "blocked": 0,
+        "screenHash": "8d47f576ec160efdcb1522aa54046a5471c78564d09547d3ac0f7c581dfa6b45",
+        "artifactHash": "7670319e9218d13e70c597f88a62a003da973f431f5575f9536c3d8dae9e08b7",
+        "paper": "A4"
+      },
+      "holdout": {
+        "pages": 2,
+        "expected": 188,
+        "found": 188,
+        "extracted": 192,
+        "missingCount": 0,
+        "examples": [],
+        "blankPages": [],
+        "requiredMissing": [],
+        "comparable": true,
+        "replacementGlyphs": 0,
+        "pass": true,
+        "selector": ".items",
+        "amountCheck": true,
+        "scripts": 0,
+        "missingAlt": 0,
+        "horizontalOverflow": false,
+        "blocked": 0,
+        "screenHash": "8d47f576ec160efdcb1522aa54046a5471c78564d09547d3ac0f7c581dfa6b45",
+        "artifactHash": "c8571b053d4d709f62e8d8bb0480330e190324d091834860bac2ad6fa3f4b020",
+        "paper": "Letter"
+      },
+      "patch": {
+        "css": "@media print { .items { height:auto; max-height:none; overflow:visible; } }",
+        "source": "Tirion"
+      },
+      "gate": {
+        "status": "OK",
+        "revision": "2e35a3defa56195a3960af55ea52026d42b72fb2",
+        "analysisId": "a477c2c7-ec4e-4eca-9c46-d6d016dae91b",
+        "issues": [],
+        "url": "https://sonarcloud.io/dashboard?id=SahilRakhaiya05_Foldline"
+      },
+      "review": {
+        "text": "Both the A4 and Letter format PDF checks successfully processed the expected 188 words, confirming consistency across paper sizes at revision 2e35a3d.",
+        "source": "Tirion"
+      },
+      "diagnosis": {
+        "action": "REFLOW"
+      },
+      "verified": true
+    }
+  ],
+  "completed": "2026-12-23T15:45:56.022Z"
+}

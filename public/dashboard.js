@@ -185,6 +185,12 @@ document.addEventListener('DOMContentLoaded', () => {
       (elapsed % 60) +
       's'
 
+    if (r.audit && !r.audit.uninterruptedNight) {
+      byId('stats').textContent += ' / Continuity unverified'
+      if (r.audit.maxGapMs)
+        byId('stats').textContent +=
+          ' / Longest gap ' + Math.floor(r.audit.maxGapMs / 60000) + ' min'
+    }
     checked.textContent = r.cases.filter((c) => c.done).length + ' / ' + r.queue.length
     recovered.textContent = r.cases.reduce(
       (total, c) => total + (c.done?.verified ? c.before?.missing.length || 0 : 0),

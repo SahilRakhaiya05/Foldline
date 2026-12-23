@@ -28,9 +28,24 @@ function stage(item, key, title) {
     image.alt = title + ' first page. Open full PDF'
     link.append(image)
     card.append(link)
+    if (r.lastPage) {
+      const toggle = text('button', 'Show page ' + r.pages)
+      toggle.setAttribute('aria-pressed', 'false')
+      toggle.onclick = () => {
+        const last = toggle.getAttribute('aria-pressed') !== 'true'
+        toggle.setAttribute('aria-pressed', String(last))
+        image.src = item.assets + '/' + key + (last ? '-last.png' : '.png')
+        image.alt = title + ' page ' + (last ? r.pages : 1) + '. Open full PDF'
+        toggle.textContent = 'Show page ' + (last ? 1 : r.pages)
+      }
+      card.append(toggle)
+    }
   }
   card.append(
-    text('span', r.missingCount + ' missing · ' + r.requiredMissing.length + ' absent anchors'),
+    text(
+      'span',
+      r.missingCount + ' missing tokens · ' + r.pages + (r.pages === 1 ? ' page' : ' pages'),
+    ),
   )
   return card
 }
@@ -41,7 +56,13 @@ function notes(item) {
   if (r.amountCheck === false)
     issues.push('The item amounts do not match the total. CSS repair was withheld.')
   if (r.amountCheck === true) issues.push('The listed amounts match the invoice total.')
-  if (r.examples.length) issues.push('Missing tokens include ' + r.examples.join(', ') + '.')
+  if (r.requiredMissing.length)
+    issues.push(
+      'Missing from the original PDF: ' +
+        r.requiredMissing.join(', ') +
+        (item.verified ? '. Restored on A4 and Letter.' : '.'),
+    )
+  else if (r.examples.length) issues.push('Missing tokens include ' + r.examples.join(', ') + '.')
   if (r.missingAlt) issues.push(r.missingAlt + ' image(s) lack an alt attribute.')
   if (r.blocked) issues.push(r.blocked + ' asset request(s) blocked or unavailable.')
   if (r.scripts) issues.push('Scripts were disabled. Export the rendered document for comparison.')
@@ -62,7 +83,8 @@ function choose(item) {
   const header = text('div', '')
   header.className = 'topline'
   header.append(text('small', item.kind + ' / ' + item.format), text('b', item.decision))
-  view.replaceChildren(header, text('h2', item.file))
+  const title = text('h2', item.file.split('/').at(-1))
+  view.replaceChildren(header, title)
   const list = text('ul', '')
   for (const note of notes(item)) list.append(text('li', note))
   view.append(list)
@@ -122,7 +144,10 @@ async function load() {
       ...scans.map(
         (r) =>
           new Option(
-            new Date(r.started).toLocaleString() + ' · ' + (r.repair ? 'Repair' : 'Inspect'),
+            (r.recorded ? 'Recorded demo · ' : '') +
+              new Date(r.started).toLocaleString() +
+              ' · ' +
+              (r.repair ? 'Repair' : 'Inspect'),
             r.id,
           ),
       ),

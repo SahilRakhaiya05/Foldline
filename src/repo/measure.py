@@ -27,6 +27,10 @@ def read_pages(path):
         page = doc[0]
         scale = min(1.2, 1000 / max(1, page.rect.width, page.rect.height))
         page.get_pixmap(matrix=fitz.Matrix(scale, scale)).save(path.with_name('preview.png'))
+        if len(doc)>1:
+            last = doc[-1]
+            zoom = min(1.2, 1000 / max(1, last.rect.width, last.rect.height))
+            last.get_pixmap(matrix=fitz.Matrix(zoom, zoom)).save(path.with_name('last.png'))
         return [page.get_text() for page in doc]
 
 

@@ -23,6 +23,7 @@ export function runFacts(runs) {
     id: run.id,
     recorded: !!run.recorded,
     completed: !!run.completed,
+    audit: run.audit,
     total,
     checked,
     verified,

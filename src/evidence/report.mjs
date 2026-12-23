@@ -1,6 +1,11 @@
 export function morningReport(run) {
   const { id, revision, started, completed, events = [], queue = [], cases = [] } = run
 
+  const failed = new Set(events.filter((e) => e.event === 'case.failed').map((e) => e.caseId))
+  const gap = events.reduce(
+    (max, e, i) => (i ? Math.max(max, Date.parse(e.at) - Date.parse(events[i - 1].at)) : 0),
+    0,
+  )
   const tirionErrors = events.filter((e) => e.event === 'tirion.error').length
   const repairs = events.filter((e) => e.event === 'repair.previous-verified-style').length
 
@@ -20,6 +25,8 @@ export function morningReport(run) {
 
 **Status** ${completed ? `Finished at ${completed}` : 'In progress'}
 
+- **Longest event gap** ${Math.floor(gap / 1000)} seconds
+- **Failed cases** ${failed.size}
 - **Ready for review** ${reviewCount}
 - **Holds** ${holdCount}
 - **Unresolved** ${unresolvedCount}
@@ -37,7 +44,7 @@ export function morningReport(run) {
     const after = caseData.after?.found ?? '-'
     const holdout = caseData.holdout ? (caseData.holdout.pass ? 'Pass' : 'Fail') : '-'
     const patch = caseData.patch?.source || '-'
-    const decision = caseData.done?.decision || 'Pending'
+    const decision = caseData.done?.decision || (failed.has(item.id) ? 'Failed' : 'Pending')
 
     report += `| ${item.id} | ${item.format} | ${item.count} | ${before} | ${after} | ${holdout} | ${patch} | ${decision} |\n`
   })

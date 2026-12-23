@@ -105,7 +105,7 @@ runs/<run-id>/
 
 Only the selected sample files in **evidence** ship with the project. The local server binds to loopback and serves the desk, run summaries, the example and an explicit [asset catalog](../src/desk/assets.mjs). The home page refreshes counts every 15 seconds. The desk refreshes every 10 seconds. FOLDLINE_PORT changes the port and FOLDLINE_RUNS changes the directory read by the server. The worker always writes to runs under its current repository.
 
-The [ledger](../src/evidence/ledger.mjs) checks event order, unique decisions, the latest gate observed per case and matching completion counts. Its overnight flag additionally requires night mode, at least six elapsed hours, no resume, no case failure and no event gap longer than 15 minutes. The gap limit is a local diagnostic. A machine can sleep, a provider can time out, or a network check can fail. Report those outcomes without rewriting the original journal.
+The [ledger](../src/evidence/ledger.mjs) checks event order, unique decisions, the latest gate observed per case and matching completion counts. Its overnight flag additionally requires night mode, at least six elapsed hours, no resume, no case failure and no event gap longer than 15 minutes. New shifts also log process elapsed time on each event. The audit requires at least six hours on both clocks and less than one minute of disagreement across the run. Earlier logs without this second clock do not receive the continuity flag. The gap limit is a local diagnostic. A machine can sleep, a provider can time out, or a network check can fail. Report those outcomes without rewriting the original journal.
 
 ## Known limits
 

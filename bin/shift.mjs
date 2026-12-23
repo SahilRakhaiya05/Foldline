@@ -29,7 +29,12 @@ mkdirSync(root, { recursive: true })
 const file = join(root, 'manifest.json')
 const lock = join(root, 'runner.pid')
 function log(event, details = {}) {
-  const line = JSON.stringify({ at: now(), event, ...details })
+  const line = JSON.stringify({
+    at: now(),
+    elapsedProcessMs: Math.floor(performance.now()),
+    event,
+    ...details,
+  })
   appendFileSync(join(root, 'events.jsonl'), line + '\n', { flush: true })
   console.log(line)
 }

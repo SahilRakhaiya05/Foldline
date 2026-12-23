@@ -6,6 +6,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 
 import { assetsFor } from '../src/desk/assets.mjs'
+import { summarize } from '../src/evidence/ledger.mjs'
 import { morningReport } from '../src/evidence/report.mjs'
 const RUNS_DIR = path.resolve(process.env.FOLDLINE_RUNS || 'runs')
 
@@ -58,6 +59,13 @@ async function getRun(id, base = RUNS_DIR) {
     .map((l) => JSON.parse(l))
   m.cases = (await Promise.all(m.queue.map((j) => caseData(dir, id, j)))).filter((c) => c.input)
   m.report = morningReport(m)
+  if (m.mode === 'night' && m.completed) {
+    try {
+      m.audit = summarize(m, m.events)
+    } catch {
+      m.audit = { uninterruptedNight: false }
+    }
+  }
   m.metrics = {
     resumes: m.events.filter((e) => e.event === 'run.resume').length,
     errors: m.events.filter((e) => e.event === 'tirion.error').length,

@@ -1,0 +1,15 @@
+===================================================================
+--- a/examples/storefront/invoice.html
++++ b/examples/storefront/invoice.html
+@@ -12,8 +12,11 @@
+ td, th { padding: 13px 9px; border-bottom: 1px solid #d3d6cd; }
+ td:last-child, th:last-child { text-align: right; }
+ footer { background: #f2f2ed; padding: 18px; }
+ </style>
++<style data-foldline>
++@media print { .items { height:auto; max-height:none; overflow:visible; } }
++</style>
+ </head>
+ <body>
+ <header><h1>Invoice FL-1042</h1><strong>Field Supply Co.</strong></header>
+ <p>Warehouse 07 / Fictional order for print testing</p>

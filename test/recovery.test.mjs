@@ -50,3 +50,31 @@ test('an audit rejects missing gate evidence, duplicates and backward clocks', (
   assert.throws(() => summarize(m, [...events, events[2]]), /repeated/)
   assert.throws(() => summarize(m, [...events, { at: '2024-01-01' }]), /time/)
 })
+
+test('a wall-clock jump or a long gap defeats the continuity check', () => {
+  const sample = { ...m, mode: 'night' }
+  const timeline = Array.from({ length: 38 }, (_, i) => ({
+    at: new Date(1767225600000 + i * 600000).toISOString(),
+    elapsedProcessMs: i * 600000,
+    event: 'scheduled',
+  }))
+  Object.assign(timeline[0], events[0])
+  const last = timeline.at(-1)
+  const decisions = events
+    .slice(1)
+    .map((e) => ({ ...e, at: last.at, elapsedProcessMs: last.elapsedProcessMs }))
+  const log = [...timeline, ...decisions]
+  assert.equal(summarize(sample, log).uninterruptedNight, true)
+  assert.equal(
+    summarize(
+      sample,
+      log.filter((_, i) => i !== 3),
+    ).uninterruptedNight,
+    false,
+  )
+  assert.equal(
+    summarize(sample, [...log.slice(0, -1), { ...log.at(-1), elapsedProcessMs: 1000 }])
+      .uninterruptedNight,
+    false,
+  )
+})

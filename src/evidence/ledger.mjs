@@ -44,11 +44,24 @@ export function summarize(m, events) {
     end.finished === queue.size &&
     m.finished === queue.size &&
     !failed
+  const processMs =
+    events.every((e) => Number.isFinite(e.elapsedProcessMs)) && !resumes
+      ? end.elapsedProcessMs - start.elapsedProcessMs
+      : null
+  const clockAgreement = processMs !== null && Math.abs(elapsedMs - processMs) < 60000
   const uninterruptedNight =
-    complete && m.mode === 'night' && elapsedMs >= 21600000 && !resumes && maxGapMs <= 900000
+    clockAgreement &&
+    processMs >= 21600000 &&
+    complete &&
+    m.mode === 'night' &&
+    elapsedMs >= 21600000 &&
+    !resumes &&
+    maxGapMs <= 900000
   const ready = [...done.values()].filter((x) => x === 'REVIEW').length
   return {
     elapsedMs,
+    processMs,
+    clockAgreement,
     complete,
     uninterruptedNight,
     resumes,

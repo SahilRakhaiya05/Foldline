@@ -40,3 +40,11 @@ The original overnight version has two agents. It checks SonarQube before each o
 Tirion drafted the run metrics and recovery events in [facts.js](../public/facts.js), the recorded sample reader in [example.mjs](../src/evidence/example.mjs) and the independent [PDF recheck](../bin/recheck.mjs). Codex designed the page and illustration, connected the review desk and corrected those drafts. In particular, recovered lines must be summed from missing IDs on verified cases. Counting verified orders would give a different number. The offline check creates a unique temporary directory for each extraction.
 
 The [example tests](../test/example.test.mjs) distinguish local runs from the recorded drill and reject an incomplete recovery timeline. The [browser check](../test/ui-check.mjs) follows the selected ID from the home page into a magnified print row.
+
+## Real repositories
+
+Tirion generated the first drafts of [file discovery](../src/repo/discover.mjs), [document measurements](../src/repo/measure.py), [Office extraction](../src/repo/office.py) and [repair callbacks](../src/repo/agents.mjs). Codex integrated the browser, CLI, review policy and web desk and corrected those drafts. For example, the initial comparator counted characters and only enforced required anchors. It now checks Unicode token multiplicity and missing anchors separately.
+
+[This recorded run](../evidence/repo-1798040706103/events.jsonl) shows three distinct headless Tirion calls inside Omega on a clean checkout. The first repair run produced valid printouts while SonarQube reported an error. That result stayed on hold. A later run on the corrected revision obtained an OK analysis before preparing [the public draft](https://github.com/SahilRakhaiya05/Foldline/pull/1).
+
+For an external compatibility check, the scanner also read [Sparksuite's invoice](https://github.com/sparksuite/simple-html-invoice-template/blob/7d74fe34c862b7712f1a23a3f12147a4a8bd53e1/invoice.html). It matched 50 of 50 normalized screen tokens but recorded an unavailable remote asset and one missing image alt attribute. The outcome was CHECK LAYOUT. No files were edited or published to that project.
