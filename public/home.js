@@ -85,5 +85,5 @@ example().catch(() => {
   el('product').textContent = 'Recorded sample unavailable'
   el('recovery-note').textContent = 'The recovery evidence could not be verified.'
 })
-refresh()
+void refresh()
 setInterval(refresh, 15000)

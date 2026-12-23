@@ -1,3 +1,4 @@
+import { executable } from '../src/integrations/tools.mjs'
 import { readExample } from '../src/evidence/example.mjs'
 import { tmpdir } from 'node:os'
 import { mkdtemp, copyFile, rm } from 'node:fs/promises'
@@ -21,11 +22,15 @@ async function runCheck() {
       await copyFile(path.join(srcDir, 'print.pdf'), path.join(stageDir, 'print.pdf'))
       await copyFile(path.join(srcDir, 'order.json'), path.join(stageDir, 'order.json'))
 
-      const { stdout } = await execFileAsync('python', [path.resolve('src/inspection/verify.py')], {
-        cwd: stageDir,
-        windowsHide: true,
-        timeout: 30000,
-      })
+      const { stdout } = await execFileAsync(
+        executable('python'),
+        [path.resolve('src/inspection/verify.py')],
+        {
+          cwd: stageDir,
+          windowsHide: true,
+          timeout: 30000,
+        },
+      )
       const result = JSON.parse(stdout)
       const expected = data[stage]
       for (const key of ['expected', 'found', 'missing', 'pass'])

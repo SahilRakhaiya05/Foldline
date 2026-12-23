@@ -1,3 +1,4 @@
+import { executable } from './tools.mjs'
 import { promisify } from 'util'
 import { execFile } from 'child_process'
 const execFileAsync = promisify(execFile)
@@ -17,7 +18,7 @@ export async function ask(prompt, dir, log, role) {
   ]
   log('tirion.start', { role })
   try {
-    const { stdout, stderr } = await execFileAsync('tirion', args, {
+    const { stdout, stderr } = await execFileAsync(executable('tirion'), args, {
       cwd: dir,
       windowsHide: true,
       timeout: 140000,

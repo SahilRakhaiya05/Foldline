@@ -1,3 +1,4 @@
+import { executable } from '../src/integrations/tools.mjs'
 import { execFile } from 'node:child_process'
 import { chromium } from 'playwright'
 import { AgentWorkflowRunner } from '@future-agi/omega-core'
@@ -25,7 +26,7 @@ async function check() {
 
   results.fitz = await new Promise((resolve) => {
     execFile(
-      'python',
+      executable('python'),
       ['-c', 'import fitz;print(fitz.VersionBind)'],
       { windowsHide: true, timeout: 20000 },
       (err) => {
@@ -35,15 +36,25 @@ async function check() {
   })
 
   const tirionOut = await new Promise((resolve) => {
-    execFile('tirion', ['--version'], { windowsHide: true, timeout: 20000 }, (err, stdout) => {
-      resolve(err ? '' : stdout)
-    })
+    execFile(
+      executable('tirion'),
+      ['--version'],
+      { windowsHide: true, timeout: 20000 },
+      (err, stdout) => {
+        resolve(err ? '' : stdout)
+      },
+    )
   })
 
   const authOut = await new Promise((resolve) => {
-    execFile('tirion', ['auth', 'status'], { windowsHide: true, timeout: 20000 }, (err, stdout) => {
-      resolve(err ? '' : stdout)
-    })
+    execFile(
+      executable('tirion'),
+      ['auth', 'status'],
+      { windowsHide: true, timeout: 20000 },
+      (err, stdout) => {
+        resolve(err ? '' : stdout)
+      },
+    )
   })
   results.tirion = !!tirionOut && authOut.includes('+ ok')
 
@@ -51,7 +62,10 @@ async function check() {
   for (const [name, ok] of Object.entries(results)) console.log(name, ok ? 'OK' : 'MISSING')
   const current = revision()
   const gate = await readGate(current)
-  console.log('Git', current, 'SonarQube', gate.status, 'analyzed', gate.revision || 'not reported')
+  console.log(
+    'SonarQube',
+    ['OK', 'ERROR', 'STALE', 'UNAVAILABLE'].find((v) => v === gate.status) || 'UNKNOWN',
+  )
   if (Object.values(results).includes(false)) process.exitCode = 1
 }
 

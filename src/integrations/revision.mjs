@@ -1,6 +1,7 @@
+import { executable } from './tools.mjs'
 import { execFileSync } from 'node:child_process'
 export function revision() {
-  const sha = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
+  const sha = execFileSync(executable('git'), ['rev-parse', '--verify', 'HEAD'], {
     encoding: 'utf8',
     windowsHide: true,
     timeout: 10000,

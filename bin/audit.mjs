@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { read } from '../src/evidence/store.mjs'
@@ -6,7 +6,13 @@ import { summarize } from '../src/evidence/ledger.mjs'
 import { sourceOrder } from '../src/inspection/orders.mjs'
 const id = process.argv[2]
 if (!id) throw new Error('Pass a run ID or evidence directory')
-const dir = resolve(existsSync(id) ? id : join('runs', id))
+const base = id.startsWith('evidence/') ? 'evidence' : 'runs'
+const parent = resolve(base === 'runs' ? process.env.FOLDLINE_RUNS || base : base)
+const name = readdirSync(parent, { withFileTypes: true }).find(
+  (f) => f.isDirectory() && f.name === id.replace(/^evidence\//, ''),
+)?.name
+if (!name) throw new Error('Unknown run')
+const dir = join(parent, name)
 const m = read(join(dir, 'manifest.json'))
 const events = readFileSync(join(dir, 'events.jsonl'), 'utf8')
   .trim()
@@ -31,7 +37,5 @@ for (const e of events.filter((x) => x.event === 'case.done' && x.verified)) {
   }
   checked++
 }
-console.log(
-  JSON.stringify({ run: m.id, ...report, verifiedOrdersWithLocalFiles: checked }, null, 2),
-)
+console.log(JSON.stringify({ ...report, verifiedOrdersWithLocalFiles: checked }, null, 2))
 if (!report.complete || (m.mode === 'night' && !report.uninterruptedNight)) process.exitCode = 1

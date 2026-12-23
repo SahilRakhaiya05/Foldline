@@ -1,3 +1,4 @@
+import { executable } from '../integrations/tools.mjs'
 import fs from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -174,7 +175,7 @@ export async function inspect(order, css, outDir, format = 'A4') {
     await page.pdf({ path: path.join(outDir, 'print.pdf'), printBackground: true, format })
 
     const scriptPath = fileURLToPath(new URL('./verify.py', import.meta.url))
-    const { stdout } = await execFileAsync('python', [scriptPath], {
+    const { stdout } = await execFileAsync(executable('python'), [scriptPath], {
       cwd: outDir,
       windowsHide: true,
     })

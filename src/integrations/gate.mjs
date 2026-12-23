@@ -1,5 +1,6 @@
-export async function readGate(revision) {
-  const KEY = 'SahilRakhaiya05_Foldline'
+export async function readGate(revision, project = 'SahilRakhaiya05_Foldline') {
+  if (!project) return { status: 'UNCONFIGURED' }
+  const KEY = encodeURIComponent(project)
   const baseUrl = 'https://sonarcloud.io/api'
   const signal = AbortSignal.timeout(12000)
 
@@ -11,10 +12,13 @@ export async function readGate(revision) {
     if (!analyses || analyses.length === 0) return { status: 'UNAVAILABLE' }
 
     const latest = analyses[0]
+    if (!/^[a-z0-9_-]{8,100}$/i.test(latest.key)) return { status: 'UNAVAILABLE' }
     if (latest.revision !== revision) return { status: 'STALE', revision: latest.revision }
 
     const [statusRes, issuesRes] = await Promise.all([
-      fetch(`${baseUrl}/qualitygates/project_status?analysisId=${latest.key}`, { signal }),
+      fetch(`${baseUrl}/qualitygates/project_status?analysisId=${encodeURIComponent(latest.key)}`, {
+        signal,
+      }),
       fetch(`${baseUrl}/issues/search?componentKeys=${KEY}&resolved=false&ps=10`, { signal }),
     ])
 

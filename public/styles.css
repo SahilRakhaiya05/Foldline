@@ -106,7 +106,9 @@ button {
   background: #fff;
   border: 1px solid #b9c0c7;
   border-radius: 6px;
-  font: 600 14px 'Segoe UI';
+  font:
+    600 14px 'Segoe UI',
+    sans-serif;
   padding: 9px;
   cursor: pointer;
   max-width: 100%;
@@ -232,7 +234,9 @@ summary {
   background: repeating-linear-gradient(130deg, #cf4925 0 4px, #ffab84 4px 6px);
 }
 #missing {
-  font: 13px/1.4 Plex;
+  font:
+    13px/1.4 Plex,
+    monospace;
   margin-top: 8px;
 }
 summary {
@@ -245,7 +249,9 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   border-radius: 8px;
-  font: 14px/1.6 Plex;
+  font:
+    14px/1.6 Plex,
+    monospace;
 }
 .links {
   flex-wrap: wrap;
@@ -259,7 +265,9 @@ pre {
 ol {
   padding: 0;
   list-style: none;
-  font: 14px/1.5 Plex;
+  font:
+    14px/1.5 Plex,
+    monospace;
   margin-bottom: 0;
 }
 li {
