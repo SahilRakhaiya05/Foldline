@@ -49,4 +49,6 @@ def measure(pages, screen, required):
 
 if __name__ == '__main__':
     data = json.loads(sys.stdin.buffer.read())
-    print(json.dumps(measure(read_pages(Path(sys.argv[1])), data.get('text', ''), data.get('required', []))))
+    allowed = ['print.pdf'] + ['document.'+ext for ext in 'pdf md txt csv tsv docx xlsx pptx odt ods odp'.split()]
+    source, = [Path(name) for name in allowed if Path(name).is_file() and not Path(name).is_symlink()]
+    print(json.dumps(measure(read_pages(source), data.get('text', ''), data.get('required', []))))

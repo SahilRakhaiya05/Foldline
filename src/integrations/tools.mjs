@@ -24,15 +24,11 @@ export function executable(name) {
         join(homedir(), '.local/bin'),
         join(homedir(), '.tirion/bin'),
       ]
+  const configured = (process.env.PATH || '')
+    .split(delimiter)
+    .filter(Boolean)
+    .map((p) => normalize(join(p, '_')).slice(0, -2).toLowerCase())
   const rank = (dir) => {
-    const configured = (process.env.PATH || '')
-      .split(delimiter)
-      .filter(Boolean)
-      .map((p) =>
-        normalize(p)
-          .replace(/[\\/]+$/, '')
-          .toLowerCase(),
-      )
     const idx = configured.indexOf(normalize(dir).toLowerCase())
     return idx === -1 ? Infinity : idx
   }

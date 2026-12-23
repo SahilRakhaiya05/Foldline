@@ -1,7 +1,7 @@
 import { executable } from '../integrations/tools.mjs'
 import { execFile } from 'node:child_process'
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs'
-import { join, extname } from 'node:path'
+import { join, extname, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
 import { localFile } from './discover.mjs'
@@ -14,8 +14,8 @@ function measure(file, text, required) {
   return new Promise((resolve, reject) => {
     const child = execFile(
       executable('python'),
-      [script, file],
-      { timeout: 45000, windowsHide: true },
+      [script],
+      { cwd: dirname(file), timeout: 45000, windowsHide: true },
       (err, stdout) => {
         if (err)
           return reject(new Error('Document extraction failed or exceeded limits', { cause: err }))
@@ -49,7 +49,7 @@ function pageFacts() {
   const total = document.querySelector('[data-invoice-total]')
   const cents = (node) => {
     const value = node?.innerText.trim().replace(/^[$€£]/, '')
-    return /^\d{1,9}\.\d{2}$/.test(value) ? Number(value.replace('.', '')) : NaN
+    return /^\d{1,9}\.\d{2}$/.test(value) ? Number(value.replace('.', '')) : Number.NaN
   }
   const amountCheck =
     amounts.length || total
@@ -116,7 +116,7 @@ export async function inspectDocument({ browser, root, job, dir, stage, source, 
       await page.close()
     }
   } else {
-    file = join(folder, 'document' + extname(job.file))
+    file = join(folder, 'document' + extname(job.file).toLowerCase())
     copyFileSync(localFile(root, job.file), file)
   }
   const { text, ...screen } = facts

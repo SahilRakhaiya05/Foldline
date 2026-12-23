@@ -23,7 +23,8 @@ const types = new Map(
   ].flatMap(([type, list]) => list.split(' ').map((ext) => ['.' + ext, type])),
 )
 export function git(root, ...args) {
-  return execFileSync(executable('git'), ['-C', root, ...args], {
+  return execFileSync(executable('git'), args, {
+    cwd: root,
     encoding: 'utf8',
     windowsHide: true,
     timeout: 20000,
