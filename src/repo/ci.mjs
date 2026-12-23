@@ -4,6 +4,21 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { readGate } from '../integrations/gate.mjs'
 import { atomic } from '../evidence/store.mjs'
 
+export function includeMissing(files, rules) {
+  const tracked = new Set(files.map((job) => job.file))
+  const absent = Object.keys(rules)
+    .filter((file) => !tracked.has(file))
+    .map((file) => ({ file, kind: 'expected', format: 'absent' }))
+  return [...files, ...absent]
+}
+const failures = new Set([
+  'CONTENT LOSS',
+  'CHECK CONTENT',
+  'TOTAL MISMATCH',
+  'MISSING FILE',
+  'ERROR',
+  'WORKFLOW FAILED',
+])
 function metrics(m) {
   if (!m) return null
   const { paper, found, expected, missingCount, pages, artifactHash } = m
@@ -36,6 +51,7 @@ export function publicReport(report) {
     revision: report.revision,
     summary: {
       total: items.length,
+      findings: items.filter((r) => failures.has(r.decision)).length,
       passed: items.filter((r) => r.decision === 'PASS').length,
       eligible: items.filter((r) => r.eligible).length,
       verified: items.filter((r) => r.verified).length,
@@ -98,16 +114,18 @@ export function saveReport(config, folder) {
   writeFileSync(join(folder, 'report.md'), md)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md)
   if (process.env.GITHUB_OUTPUT)
-    appendFileSync(process.env.GITHUB_OUTPUT, 'eligible=' + safe.summary.eligible + '\n')
+    appendFileSync(
+      process.env.GITHUB_OUTPUT,
+      'eligible=' + safe.summary.eligible + '\nfindings=' + safe.summary.findings + '\n',
+    )
   return safe.summary
 }
 export async function waitForGate(revision, project, lookup = readGate, pause = sleep) {
-  for (let i = 0; i < 13; i++) {
+  for (let i = 0; ; i++) {
     const gate = await lookup(revision, project)
     if (!['STALE', 'UNAVAILABLE'].includes(gate.status) || i === 12) return gate
     await pause(10000)
   }
-  throw new Error('Unexpected polling state')
 }
 export function matchingPull(pulls, branch, file) {
   return pulls.find(

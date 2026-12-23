@@ -16,10 +16,22 @@ const {
     sonar: { type: 'string' },
     once: { type: 'boolean' },
     publish: { type: 'boolean' },
+    stop: { type: 'boolean' },
   },
 })
-if (!/^[\w-]+\/[\w.-]+$/.test(slug ?? '') || !values.sonar)
+if (!/^[\w-]+\/[\w.-]+$/.test(slug ?? '') || (!values.sonar && !values.stop))
   throw new Error('Usage: npm run watch -- OWNER/REPO --sonar KEY [--once] [--publish]')
+const data = resolve('repository-runs', 'watch-' + slug.replace('/', '+'))
+mkdirSync(data, { recursive: true })
+const control = join(data, 'worker.json')
+if (values.stop) {
+  atomic(control, { stop: true })
+  console.log('Stop requested. The worker will finish the current operation.')
+  process.exit(0)
+}
+function stopped() {
+  return !values.once && read(control).pid !== process.pid
+}
 const gh = executable('gh')
 function github(...args) {
   return execFileSync(gh, args, { encoding: 'utf8', timeout: 90000, windowsHide: true }).trim()
@@ -27,8 +39,6 @@ function github(...args) {
 const project = JSON.parse(github('api', 'repos/' + slug))
 if (project.full_name !== slug || !project.permissions?.push)
   throw new Error('Use the exact name of a repository you maintain')
-const data = resolve('repository-runs', 'watch-' + slug.replace('/', '+'))
-mkdirSync(data, { recursive: true })
 const state = join(data, values.publish ? 'published.json' : 'checked.json')
 const temp = realpathSync(tmpdir())
 function inspect(sha) {
@@ -49,6 +59,7 @@ function inspect(sha) {
     if (actual !== sha)
       throw new Error('Repository changed while cloning. Retry on the new revision.')
     run('bin/inspect.mjs', root, '--ci', data, '--repair', '--sonar', values.sonar)
+    if (stopped()) return
     if (values.publish) run('bin/publish.mjs', root, slug, sha, data)
     atomic(state, { sha, sonar: values.sonar, at: new Date().toISOString() })
   } finally {
@@ -56,6 +67,7 @@ function inspect(sha) {
       rmSync(workspace, { recursive: true, force: true, maxRetries: 3 })
   }
 }
+let attempt = { sha: '', count: 0 }
 function check() {
   const sha = github(
     'api',
@@ -65,7 +77,19 @@ function check() {
   )
   if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Expected default branch commit')
   const previous = existsSync(state) ? read(state) : null
-  if (values.once || previous?.sha !== sha || previous.sonar !== values.sonar) inspect(sha)
+  if (!values.once && previous?.sha === sha && previous.sonar === values.sonar) return
+  if (attempt.sha !== sha) attempt = { sha, count: 0 }
+  if (attempt.count >= 3) return
+  attempt.count++
+  try {
+    inspect(sha)
+  } catch (error) {
+    if (attempt.count === 3)
+      console.error(
+        'Paused this revision after three attempts. Retry with --once or push a new commit.',
+      )
+    throw error
+  }
 }
 console.log(
   'Watching',
@@ -74,6 +98,7 @@ console.log(
   values.publish ? 'with draft PRs' : 'local proof only',
   data,
 )
+if (!values.once) atomic(control, { pid: process.pid, started: new Date().toISOString() })
 let failures = 0
 do {
   try {
@@ -85,4 +110,4 @@ do {
     console.error(new Date().toISOString(), error.message.slice(0, 180))
   }
   if (!values.once) await sleep(Math.min(900, 60 * 2 ** Math.min(4, failures)) * 1000)
-} while (!values.once)
+} while (!values.once && !stopped())

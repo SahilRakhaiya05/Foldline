@@ -1,6 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { publicReport, markdown, matchingPull, publishable, waitForGate } from '../src/repo/ci.mjs'
+import {
+  includeMissing,
+  publicReport,
+  markdown,
+  matchingPull,
+  publishable,
+  waitForGate,
+} from '../src/repo/ci.mjs'
 const revision = 'a'.repeat(40)
 const safe = {
   file: 'receipt.html',
@@ -76,4 +83,12 @@ test('wait for the matching analysis with a bounded retry', async () => {
   const stale = await waitForGate(revision, 'key', async () => ({ status: 'STALE' }), pause)
   assert.equal(stale.status, 'STALE')
   assert.equal(count, 14)
+})
+
+test('a deleted expected document is a finding and never opens arbitrary paths', () => {
+  const rows = includeMissing([{ file: 'a.md' }], { 'a.md': {}, 'gone.pdf': {} })
+  assert.deepEqual(rows[1], { file: 'gone.pdf', kind: 'expected', format: 'absent' })
+  const report = publicReport({ revision, results: [{ ...rows[1], decision: 'MISSING FILE' }] })
+  assert.equal(report.summary.findings, 1)
+  assert.equal(report.summary.eligible, 0)
 })

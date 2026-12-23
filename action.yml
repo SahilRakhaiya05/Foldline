@@ -11,6 +11,9 @@ inputs:
     description: Tirion provider credential for the optional repair job
     default: ''
 outputs:
+  findings:
+    description: Document failures for optional branch checks
+    value: ${{ steps.inspect.outputs.findings }}
   eligible:
     description: Number of repairable HTML documents
     value: ${{ steps.inspect.outputs.eligible }}

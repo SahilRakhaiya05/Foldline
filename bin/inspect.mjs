@@ -6,7 +6,7 @@ import { checkoutRoot, discover, localFile, git } from '../src/repo/discover.mjs
 import { inspectCase } from '../src/repo/pipeline.mjs'
 import { atomic, read } from '../src/evidence/store.mjs'
 
-import { saveReport, waitForGate } from '../src/repo/ci.mjs'
+import { saveReport, waitForGate, includeMissing } from '../src/repo/ci.mjs'
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -30,13 +30,18 @@ if (values.list) {
   console.table(all)
   process.exit(0)
 }
+const rules = existsSync(join(root, 'foldline.json'))
+  ? read(localFile(root, 'foldline.json')).documents
+  : {}
+if (!rules || typeof rules !== 'object' || Array.isArray(rules))
+  throw new Error('Expected a documents map in foldline.json')
 const files = values.file
   ? values.file.map((f) => {
       const job = all.find((j) => j.file === f)
       if (!job) throw new Error('No supported tracked document at ' + f)
       return job
     })
-  : all
+  : includeMissing(all, rules)
 if (!files.length && !values.ci) throw new Error('No candidate documents in this checkout')
 const limit = values.ci ? 999 : 150
 if (files.length > limit)
@@ -47,9 +52,6 @@ if (values.ci && values.repair) {
   if (gate.status !== 'OK' || gate.revision !== revision)
     throw new Error('Repair paused. SonarQube gate ' + gate.status + ' for ' + revision)
 }
-const rules = existsSync(join(root, 'foldline.json'))
-  ? read(localFile(root, 'foldline.json')).documents
-  : {}
 const jobs = files.map((job, index) => {
   const required = rules?.[job.file]?.required ?? []
   if (

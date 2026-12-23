@@ -4,7 +4,9 @@ import { execFile } from 'child_process'
 const execFileAsync = promisify(execFile)
 
 export async function ask(prompt, dir, log, role) {
+  const model = process.env.FOLDLINE_TIRION_MODEL
   const args = [
+    ...(model ? ['--build-base-model', model] : []),
     '--no-memory-auto-save',
     '--no-subagents',
     '--deny-tool',

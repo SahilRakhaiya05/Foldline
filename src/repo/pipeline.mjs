@@ -35,6 +35,7 @@ const summarize = (r) => ({
   paper: r.paper,
 })
 export async function inspectCase({ root, browser, job, dir, log, config }) {
+  if (job.format === 'absent') return { decision: 'MISSING FILE' }
   if (['template', 'binary', 'skipped'].includes(job.format)) return { decision: 'NEEDS EXPORT' }
   const path = localFile(root, job.file)
   const source = job.format === 'html' ? readFileSync(path, 'utf8') : ''
