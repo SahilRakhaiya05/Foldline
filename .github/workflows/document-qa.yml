@@ -20,7 +20,7 @@ jobs:
         with:
           persist-credentials: false
       - id: scan
-        uses: SahilRakhaiya05/Foldline@a9c68bce49e2254ef12c49bdb03e593c481a812b
+        uses: SahilRakhaiya05/Foldline@27f86dfde7c720e3cb0820991286a5778cef03c2
 
   document-policy:
     needs: check
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: SahilRakhaiya05/Foldline@a9c68bce49e2254ef12c49bdb03e593c481a812b
+      - uses: SahilRakhaiya05/Foldline@27f86dfde7c720e3cb0820991286a5778cef03c2
         with:
           mode: repair
           sonar: ${{ vars.FOLDLINE_SONAR_PROJECT }}
