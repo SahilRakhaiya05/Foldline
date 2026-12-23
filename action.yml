@@ -41,7 +41,7 @@ runs:
       working-directory: ${{ github.action_path }}
       run: |
         cd "$RUNNER_TEMP"
-        curl -fsSL --retry 3 https://github.com/tirioncode/tirion/releases/download/v0.5.0.983/tirion-x86_64-unknown-linux-musl.tar.gz -o tirion.tar.gz
+        curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 https://github.com/tirioncode/tirion/releases/download/v0.5.0.983/tirion-x86_64-unknown-linux-musl.tar.gz -o tirion.tar.gz
         echo "1f6485f557e6669a2d766d57c0500490cc8fe2ecbd40a606ba7b7773d5b0529e  tirion.tar.gz" | sha256sum -c -
         tar xzf tirion.tar.gz tirion
         mkdir -p tirion-home/config
@@ -68,15 +68,15 @@ runs:
           args+=(--repair --sonar "$SONAR_PROJECT")
         fi
         test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
-        node bin/inspect.mjs "$GITHUB_WORKSPACE" --ci "$RUNNER_TEMP/foldline-proof" "${args[@]}"
+        node bin/inspect.mjs "$GITHUB_WORKSPACE" --ci "${args[@]}"
     - name: Attach measurements and hashes
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: foldline-${{ inputs.mode }}-${{ github.run_attempt }}
         path: |
-          ${{ runner.temp }}/foldline-proof/report.json
-          ${{ runner.temp }}/foldline-proof/report.md
+          ${{ github.action_path }}/repository-runs/summary/${{ github.sha }}/report.json
+          ${{ github.action_path }}/repository-runs/summary/${{ github.sha }}/report.md
         retention-days: 7
         if-no-files-found: warn
     - name: Open verified draft pull requests
@@ -88,4 +88,4 @@ runs:
         FOLDLINE_WORKSPACE: ${{ github.workspace }}
       run: |
         export FOLDLINE_GH="$(command -v gh)"
-        node bin/publish.mjs "$GITHUB_WORKSPACE" "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$RUNNER_TEMP/foldline-proof"
+        node bin/publish.mjs "$GITHUB_WORKSPACE" "$GITHUB_REPOSITORY" "$GITHUB_SHA"

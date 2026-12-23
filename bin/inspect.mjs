@@ -13,7 +13,7 @@ const { values, positionals } = parseArgs({
     file: { type: 'string', multiple: true },
     repair: { type: 'boolean' },
     sonar: { type: 'string' },
-    ci: { type: 'string' },
+    ci: { type: 'boolean' },
     list: { type: 'boolean' },
   },
 })
@@ -137,5 +137,5 @@ writeFileSync(
 )
 if (config.results.some((r) => ['ERROR', 'WORKFLOW FAILED'].includes(r.decision)))
   process.exitCode = 1
-if (values.ci) saveReport(config, resolve(values.ci))
+if (values.ci) saveReport(config)
 console.log('Report', directory)

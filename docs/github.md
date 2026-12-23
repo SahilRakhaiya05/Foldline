@@ -6,7 +6,7 @@ A storefront invoice can show every item on screen and still lose rows when prin
 
 ## Install in an existing repository
 
-Start in a directory containing your Git checkout named shop. Substitute your repository path, including quotes around paths with spaces. Only Node 24 and Git are needed on the installation machine. The installer copies one file into shop. It leaves existing custom workflows alone and never commits or pushes for you.
+Start in a directory containing your Git checkout named shop. Substitute your repository path, including quotes around paths with spaces. For a target outside the workspace, set **FOLDLINE_WORKSPACE** to the absolute path of its parent directory before installation. Only Node 24 and Git are needed on the installation machine. The installer copies one file into shop. It leaves existing custom workflows alone and never commits or pushes for you.
 
 ~~~sh
 git clone https://github.com/SahilRakhaiya05/Foldline.git

@@ -1,10 +1,11 @@
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, realpathSync, rmSync, mkdirSync, existsSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, realpathSync, rmSync, mkdirSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { executable } from '../src/integrations/tools.mjs'
+import { summaryFolder } from '../src/repo/ci.mjs'
 import { read, atomic } from '../src/evidence/store.mjs'
 
 const {
@@ -19,7 +20,10 @@ const {
     stop: { type: 'boolean' },
   },
 })
-if (!/^[\w-]+\/[\w.-]+$/.test(slug ?? '') || (!values.sonar && !values.stop))
+if (
+  !/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_][a-z0-9_.-]{0,99}$/i.test(slug ?? '') ||
+  (!values.sonar && !values.stop)
+)
   throw new Error('Usage: npm run watch -- OWNER/REPO --sonar KEY [--once] [--publish]')
 const data = resolve('repository-runs', 'watch-' + slug.replace('/', '+'))
 mkdirSync(data, { recursive: true })
@@ -36,7 +40,7 @@ const gh = executable('gh')
 function github(...args) {
   return execFileSync(gh, args, { encoding: 'utf8', timeout: 90000, windowsHide: true }).trim()
 }
-const project = JSON.parse(github('api', 'repos/' + slug))
+const project = JSON.parse(github('api', '--', 'repos/' + slug))
 if (project.full_name !== slug || !project.permissions?.push)
   throw new Error('Use the exact name of a repository you maintain')
 const state = join(data, values.publish ? 'published.json' : 'checked.json')
@@ -51,16 +55,28 @@ function inspect(sha) {
       env: { ...process.env, FOLDLINE_WORKSPACE: workspace, FOLDLINE_GH: gh },
     })
   try {
-    github('repo', 'clone', slug, root, '--', '--depth=1', '--no-tags', '--single-branch')
+    github(
+      'repo',
+      'clone',
+      project.full_name,
+      root,
+      '--',
+      '--depth=1',
+      '--no-tags',
+      '--single-branch',
+    )
     const actual = execFileSync(executable('git'), ['-C', root, 'rev-parse', 'HEAD'], {
       encoding: 'utf8',
       windowsHide: true,
     }).trim()
     if (actual !== sha)
       throw new Error('Repository changed while cloning. Retry on the new revision.')
-    run('bin/inspect.mjs', root, '--ci', data, '--repair', '--sonar', values.sonar)
+    run('bin/inspect.mjs', root, '--ci', '--repair', '--sonar', values.sonar)
+    for (const file of ['report.md', 'report.json']) {
+      copyFileSync(join(summaryFolder(sha), file), join(data, file))
+    }
     if (stopped()) return
-    if (values.publish) run('bin/publish.mjs', root, slug, sha, data)
+    if (values.publish) run('bin/publish.mjs', root, project.full_name, sha)
     atomic(state, { sha, sonar: values.sonar, at: new Date().toISOString() })
   } finally {
     if (dirname(workspace) === temp && realpathSync(workspace) === workspace)
@@ -71,7 +87,7 @@ let attempt = { sha: '', count: 0 }
 function check() {
   const sha = github(
     'api',
-    'repos/' + slug + '/commits/' + encodeURIComponent(project.default_branch),
+    'repos/' + project.full_name + '/commits/' + encodeURIComponent(project.default_branch),
     '--jq',
     '.sha',
   )

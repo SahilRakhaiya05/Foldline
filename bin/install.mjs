@@ -1,5 +1,6 @@
 import { mkdirSync, lstatSync, writeFileSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
+import { checkoutRoot } from '../src/repo/discover.mjs'
 
 function directory(path, create = false) {
   if (create && !lstatSync(path, { throwIfNoEntry: false })) mkdirSync(path)
@@ -10,7 +11,7 @@ function directory(path, create = false) {
 function install() {
   const targetDir = process.argv[2]
   if (!targetDir) throw new Error('Usage: node bin/install.mjs ../shop')
-  const root = directory(resolve(targetDir))
+  const root = checkoutRoot(targetDir)
   directory(join(root, '.git'))
   const content = readFileSync(
     new URL('../.github/workflows/document-qa.yml', import.meta.url),

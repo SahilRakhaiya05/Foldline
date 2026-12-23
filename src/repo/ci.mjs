@@ -106,7 +106,12 @@ export function markdown(report) {
   ].join('\n')
 }
 
-export function saveReport(config, folder) {
+export function summaryFolder(sha) {
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('Expected the exact Git commit')
+  return join('repository-runs', 'summary', sha)
+}
+export function saveReport(config) {
+  const folder = summaryFolder(config.revision)
   const safe = publicReport(config)
   mkdirSync(folder, { recursive: true })
   atomic(join(folder, 'report.json'), safe)

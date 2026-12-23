@@ -12,7 +12,10 @@ function sandbox(t) {
   return dir
 }
 function install(dir) {
-  return spawnSync(process.execPath, ['bin/install.mjs', dir], { encoding: 'utf8' })
+  return spawnSync(process.execPath, ['bin/install.mjs', dir], {
+    encoding: 'utf8',
+    env: { ...process.env, FOLDLINE_WORKSPACE: tmpdir() },
+  })
 }
 test('a new repository gets a pinned workflow once and retains local edits', (t) => {
   const dir = sandbox(t)
