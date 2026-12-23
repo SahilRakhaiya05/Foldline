@@ -155,3 +155,19 @@ export function publishable(report, sha) {
       r.review?.text,
   )
 }
+
+// GitHub App installations use job permissions. The human push flag does not
+// represent those scopes. GitHub still enforces contents and PR write access.
+export function publisherMatches(repo, revision, env = process.env) {
+  if (env.GITHUB_ACTIONS !== 'true') return repo.permissions?.push === true
+  return Boolean(
+    env.GH_TOKEN &&
+    env.GITHUB_SERVER_URL === 'https://github.com' &&
+    ['push', 'workflow_dispatch'].includes(env.GITHUB_EVENT_NAME) &&
+    /^\d+$/.test(env.GITHUB_RUN_ID ?? '') &&
+    env.GITHUB_REPOSITORY === repo.full_name &&
+    env.GITHUB_REPOSITORY_ID === String(repo.id) &&
+    env.GITHUB_REF === 'refs/heads/' + repo.default_branch &&
+    env.GITHUB_SHA === revision,
+  )
+}

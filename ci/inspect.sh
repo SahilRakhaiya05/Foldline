@@ -21,9 +21,9 @@ start_model() {
   tail -n 12 "$RUNNER_TEMP/model.log"
   exit 1
 }
-test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+[[ "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" == "$GITHUB_SHA" ]]
 if [[ "$MODE" == repair ]]; then
-  test "$GITHUB_REF" = "refs/heads/$(jq -r .repository.default_branch "$GITHUB_EVENT_PATH")"
+  [[ "$GITHUB_REF" == "refs/heads/$(jq -r .repository.default_branch "$GITHUB_EVENT_PATH")" ]]
   : "${SONAR_PROJECT:?Set the FOLDLINE_SONAR_PROJECT repository variable}"
   if [[ -z "$FOLDLINE_MODEL_KEY" ]]; then
     export TIRION_OFFLINE=1

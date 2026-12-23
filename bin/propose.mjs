@@ -7,7 +7,7 @@ import { read } from '../src/evidence/store.mjs'
 import { readGate } from '../src/integrations/gate.mjs'
 import { executable } from '../src/integrations/tools.mjs'
 import { checkoutRoot, git, localFile, discover } from '../src/repo/discover.mjs'
-import { matchingPull } from '../src/repo/ci.mjs'
+import { matchingPull, publisherMatches } from '../src/repo/ci.mjs'
 import { proofBody, verifyProposal } from '../src/repo/proposal.mjs'
 
 const { values, positionals } = parseArgs({
@@ -74,7 +74,10 @@ async function publish() {
   assert.equal(gate.status, 'OK', 'A fresh matching SonarQube gate is required')
   const endpoint = 'repos/' + slug
   const repo = api(endpoint)
-  assert.ok(repo.permissions.push, 'Use a repository you maintain')
+  assert.ok(
+    publisherMatches(repo, report.revision),
+    'Expected maintainer access or the originating default-branch workflow',
+  )
   const parent = api(endpoint + '/commits/' + encodeURIComponent(repo.default_branch))
   assert.equal(parent.sha, report.revision, 'Remote changed. Inspect again.')
   const open = JSON.parse(

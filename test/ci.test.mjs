@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  publisherMatches,
   includeMissing,
   publicReport,
   markdown,
@@ -91,4 +92,37 @@ test('a deleted expected document is a finding and never opens arbitrary paths',
   const report = publicReport({ revision, results: [{ ...rows[1], decision: 'MISSING FILE' }] })
   assert.equal(report.summary.findings, 1)
   assert.equal(report.summary.eligible, 0)
+})
+
+test('a job token is scoped to one push while local publishing still requires push access', () => {
+  const repo = {
+    id: 123,
+    full_name: 'team/shop',
+    default_branch: 'main',
+    permissions: { push: false },
+  }
+  const job = {
+    GITHUB_ACTIONS: 'true',
+    GH_TOKEN: 'test',
+    GITHUB_REPOSITORY_ID: '123',
+    GITHUB_REPOSITORY: 'team/shop',
+    GITHUB_RUN_ID: '1234',
+    GITHUB_REF: 'refs/heads/main',
+    GITHUB_SHA: revision,
+    GITHUB_SERVER_URL: 'https://github.com',
+    GITHUB_EVENT_NAME: 'push',
+  }
+  assert.equal(publisherMatches(repo, revision, job), true)
+  assert.equal(publisherMatches(repo, revision, {}), false)
+  assert.equal(publisherMatches({ ...repo, permissions: { push: true } }, revision, {}), true)
+  for (const [name, value] of Object.entries({
+    GITHUB_EVENT_NAME: 'pull_request',
+    GITHUB_REPOSITORY: 'fork/shop',
+    GITHUB_REPOSITORY_ID: '321',
+    GITHUB_REF: 'refs/heads/topic',
+    GITHUB_SHA: 'older',
+    GH_TOKEN: '',
+  })) {
+    assert.equal(publisherMatches(repo, revision, { ...job, [name]: value }), false)
+  }
 })
