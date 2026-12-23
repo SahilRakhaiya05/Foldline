@@ -1,6 +1,6 @@
 # Automatic document checks on GitHub
 
-A storefront invoice can show every item on screen and still lose rows when printed. Foldline checks the files in each pushed revision. The read-only job works without a model key. You can add draft repairs later.
+A storefront invoice can show every item on screen and still lose rows when printed. Foldline checks the files in each pushed revision. Both the scan and the optional GitHub-hosted repair work without a personal model key. Once configured, neither needs a developer computer online.
 
 [Copy the workflow](../.github/workflows/document-qa.yml) · [See an actual run](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639) · [Review the example PR](https://github.com/SahilRakhaiya05/Foldline/pull/1)
 
@@ -114,13 +114,21 @@ Stop with Ctrl+C or **npm run watch -- OWNER/shop --stop** from the same Foldlin
 
 ### Option B · Run entirely on GitHub
 
+The hosted job runs on Ubuntu. A separate local worker is unnecessary. This is the configuration used by Foldline and the [Northwind invoice example](https://github.com/SahilRakhaiya05/foldline-invoice-demo).
+
 1. Keep GitHub Actions enabled and allow the pinned actions in the workflow. Use a protected default branch. Review who can edit the workflow and push code.
-2. Under **Settings → Environments**, create **foldline-repair**. Restrict deployments to the default branch. Add the environment secret **FOLDLINE_GEMINI_KEY** with a Google Gemini API key authorized for the configured [Tirion model](../ci/tirion.toml). Never put it in the workflow or the repository. A required environment reviewer will pause repairs for manual approval.
+2. Under **Settings → Environments**, create **foldline-repair**. Restrict deployments to the default branch. Leave environment secrets empty to use the runner CPU. A required reviewer will pause deployment, so omit that rule for unattended repairs. Keep the branch restriction in place.
 3. Under **Settings → Secrets and variables → Actions → Variables**, set **FOLDLINE_SONAR_PROJECT** to the target project key. Configure SonarQube Cloud automatic analysis or your existing analysis workflow on that branch.
 4. An administrator must decide whether to allow [GitHub Actions to create pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-github-actions-settings/managing-github-actions-settings-for-a-repository). GitHub bundles creation and approval in one permission. Foldline never approves or merges a PR. If your organization prohibits this setting, choose the local worker.
 5. Set the repository variable **FOLDLINE_REPAIR** to **true**, then dispatch the workflow on the default branch. Set it to **false** to disable hosted publishing. GitHub supplies the job token. There is no personal access token to copy.
 
-The scan job uses read-only contents access. The optional repair job gets contents and pull request write permissions. It checks out a fresh target without persisted credentials. Dependencies come from the pinned Foldline action. The target's npm scripts, builds and application JavaScript are never run by Foldline. The repair job downloads a checksum-pinned Tirion Linux binary. Its Google profile reads the environment secret. Agent prompts use measured counts and constrained instructions. The GitHub token is explicitly supplied to the publication step. Review the current [GitHub workflow trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow) before relying on downstream automation for bot-created branches.
+The scan job uses read-only contents access. The optional repair job gets contents and pull request write permissions. It checks out a fresh target without persisted credentials. Dependencies come from the pinned Foldline action. The target's npm scripts, builds and application JavaScript are never run by Foldline. The repair job verifies the SHA-256 of each download, then starts [llama.cpp](https://github.com/ggml-org/llama.cpp) on the runner loopback address. [Tirion](https://www.tirioncode.com/reference/models/local-and-offline/) runs in offline mode with [Qwen3 4B Instruct](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) through the [runner profile](../ci/runner.toml). The weights alone are about 2.5 GB per fresh repair job. The model process stops when inspection ends. The GitHub job requires network access to download dependencies and check the SonarQube analysis. GitHub Actions usage limits apply. Agent prompts use measured counts and constrained instructions. The GitHub token is explicitly supplied to the publication step. Review the current [GitHub workflow trigger rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow) before relying on downstream automation for bot-created branches.
+
+### Optional settings
+
+- To use a remote model instead, set **FOLDLINE_GEMINI_KEY** as an environment secret for foldline-repair. The [Gemini profile](../ci/tirion.toml) sends the measurement prompts to the configured provider and may incur API charges. Removing the secret restores runner inference.
+- Only for public synthetic examples, set **FOLDLINE_INCLUDE_PDFS** to **true** as a repository variable to include before, after and holdout PDFs in the proposed commit. They become available to everyone who can see the branch. Leave this unset for normal projects.
+- If a job fails, inspect the scan and repair logs separately. Confirm the action commit and SonarQube revision, release asset availability, model startup and draft permissions. Resolve the cause before retrying. Never bypass the quality gate to publish a candidate.
 
 ## Decide what should block a change
 

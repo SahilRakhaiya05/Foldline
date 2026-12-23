@@ -30,7 +30,7 @@ Open **Actions → Foldline** for the summary and downloadable proof. Branch che
 | Fail a check on missing content | Set the Actions variable **FOLDLINE_STRICT** to **true** |
 | Open verified draft PRs automatically | [Choose the local worker or a protected GitHub environment](docs/github.md#choose-one-repair-worker) |
 
-A repair needs a matching, passing SonarQube Cloud analysis and a configured Tirion provider. Omega coordinates diagnosis, a restricted print-only CSS change, two independent paper sizes and a review. Only the default branch can trigger automatic publishing. Nothing merges automatically. The [GitHub guide](docs/github.md) covers permissions, privacy, troubleshooting and the complete workflow diagram.
+GitHub-hosted repairs run on fresh Ubuntu runners even while your PC is off. The default hosted provider runs Qwen3 through llama.cpp on the runner with no personal model key. Publishing requires a matching, passing SonarQube Cloud analysis. Omega coordinates diagnosis, a restricted print-only CSS change, two independent paper sizes and a review. Only the default branch can trigger automatic publishing. Nothing merges automatically. The [GitHub guide](docs/github.md) covers permissions, privacy, troubleshooting and the complete workflow diagram.
 
 ## Get started in a minute
 
