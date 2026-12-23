@@ -6,12 +6,14 @@ import { checkoutRoot, discover, localFile, git } from '../src/repo/discover.mjs
 import { inspectCase } from '../src/repo/pipeline.mjs'
 import { atomic, read } from '../src/evidence/store.mjs'
 
+import { saveReport, waitForGate } from '../src/repo/ci.mjs'
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     file: { type: 'string', multiple: true },
     repair: { type: 'boolean' },
     sonar: { type: 'string' },
+    ci: { type: 'string' },
     list: { type: 'boolean' },
   },
 })
@@ -35,9 +37,16 @@ const files = values.file
       return job
     })
   : all
-if (!files.length) throw new Error('No candidate documents in this checkout')
-if (files.length > 150)
-  throw new Error('More than 150 candidates. Narrow the selection with --file')
+if (!files.length && !values.ci) throw new Error('No candidate documents in this checkout')
+const limit = values.ci ? 999 : 150
+if (files.length > limit)
+  throw new Error('More than ' + limit + ' candidates. Narrow the selection with --file')
+if (values.ci && values.repair) {
+  if (!values.sonar) throw new Error('Automatic repairs require a SonarQube Cloud project key')
+  const gate = await waitForGate(revision, values.sonar)
+  if (gate.status !== 'OK' || gate.revision !== revision)
+    throw new Error('Repair paused. SonarQube gate ' + gate.status + ' for ' + revision)
+}
 const rules = existsSync(join(root, 'foldline.json'))
   ? read(localFile(root, 'foldline.json')).documents
   : {}
@@ -83,12 +92,20 @@ try {
       result = await inspectCase({ root, browser, job, dir, log, config })
     } catch (error) {
       result = { decision: 'ERROR', error: error.message.slice(0, 180) }
-      console.error(job.file, result.error)
+      console.error(
+        values.ci ? job.id : job.file,
+        values.ci ? 'Could not inspect document' : result.error,
+      )
     }
     config.results.push({ ...job, ...result })
     save()
     log('case.done', { decision: result.decision })
-    console.log(job.file, result.decision, result.before?.missingCount ?? '-', 'missing tokens')
+    console.log(
+      values.ci ? job.id : job.file,
+      result.decision,
+      result.before?.missingCount ?? '-',
+      'missing tokens',
+    )
   }
 } finally {
   await browser?.close()
@@ -118,4 +135,5 @@ writeFileSync(
 )
 if (config.results.some((r) => ['ERROR', 'WORKFLOW FAILED'].includes(r.decision)))
   process.exitCode = 1
+if (values.ci) saveReport(config, resolve(values.ci))
 console.log('Report', directory)

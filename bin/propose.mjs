@@ -7,6 +7,7 @@ import { read } from '../src/evidence/store.mjs'
 import { readGate } from '../src/integrations/gate.mjs'
 import { executable } from '../src/integrations/tools.mjs'
 import { checkoutRoot, git, localFile, discover } from '../src/repo/discover.mjs'
+import { matchingPull } from '../src/repo/ci.mjs'
 import { proofBody, verifyProposal } from '../src/repo/proposal.mjs'
 
 const { values, positionals } = parseArgs({
@@ -76,9 +77,35 @@ async function publish() {
   assert.ok(repo.permissions.push, 'Use a repository you maintain')
   const parent = api(endpoint + '/commits/' + encodeURIComponent(repo.default_branch))
   assert.equal(parent.sha, report.revision, 'Remote changed. Inspect again.')
+  const open = JSON.parse(
+    execFileSync(
+      executable('gh'),
+      [
+        'pr',
+        'list',
+        '--repo',
+        slug,
+        '--state',
+        'open',
+        '--limit',
+        '1000',
+        '--json',
+        'title,baseRefName,headRefName,isCrossRepository,url',
+      ],
+      { encoding: 'utf8', windowsHide: true, timeout: 45000 },
+    ),
+  )
+  const existing = matchingPull(open, repo.default_branch, item.file)
+  if (existing) {
+    console.log('Already proposed', existing.url)
+    return
+  }
   const remote = api(endpoint + '/contents/' + item.file + '?ref=' + parent.sha)
   const text = Buffer.from(remote.content, 'base64').toString('utf8')
-  assert.equal(text.replaceAll('\r\n', '\n'), source.replaceAll('\r\n', '\n'))
+  assert.ok(
+    text.replaceAll('\r\n', '\n') === source.replaceAll('\r\n', '\n'),
+    'Remote content differs',
+  )
   const proposed = text.includes('\r\n') ? candidate : candidate.replaceAll('\r\n', '\n')
   const entries = [createEntry(endpoint, item.file, Buffer.from(proposed))]
   const proofPath = 'foldline-proof/' + id + '/' + caseId

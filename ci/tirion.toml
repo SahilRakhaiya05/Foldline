@@ -1,0 +1,13 @@
+[provider_profiles.google]
+service = "google"
+
+[provider_profiles.google.authentication.primary]
+source = "environment"
+name = "FOLDLINE_MODEL_KEY"
+
+[model_profiles.gemini-flash]
+provider_profile = "google"
+base_model = "gemini-3.1-flash-lite"
+
+[roles]
+build = "gemini-flash"
