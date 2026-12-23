@@ -1,3 +1,4 @@
+import { recoverySteps } from '../public/facts.js'
 import { mkdir, copyFile, readFile, writeFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { assetsFor } from '../src/desk/assets.mjs'
@@ -35,12 +36,13 @@ const html = (await readFile('public/home.html', 'utf8'))
   .replaceAll('href="/desk"', 'href="' + repo + '#get-started-in-a-minute"')
   .replaceAll('href="/repositories"', 'href="' + repo + '/blob/main/docs/repositories.md"')
   .replace('Proof desk →', 'Run the desk →')
+  .replace('/home.js"', '/home.js?v=2"')
   .replaceAll('href="/', 'href="./')
   .replaceAll('src="/', 'src="./')
 const { events, proof, order, before, after, holdout } = await readExample()
 const data = {
   events: events
-    .filter((e) => ['checkpoint', 'case.done'].includes(e.event))
+    .filter((e) => ['checkpoint', 'omega.resume', 'case.done'].includes(e.event))
     .map(({ event, next, at, found, expected, verified, decision }) => ({
       event,
       next,
@@ -66,6 +68,7 @@ const data = {
   },
   holdout: { expected: holdout.expected, found: holdout.found, pass: holdout.pass },
 }
+recoverySteps(data.events, data.proof)
 await writeFile(join(out, 'example.json'), JSON.stringify(data))
 await writeFile(join(out, 'index.html'), html)
 await writeFile(

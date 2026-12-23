@@ -53,7 +53,7 @@ function showLine(data) {
 }
 async function example() {
   const data = await read(
-    document.body.hasAttribute('data-static') ? './example.json' : '/api/example',
+    document.body.hasAttribute('data-static') ? './example.json?v=2' : '/api/example',
   )
   const steps = recoverySteps(data.events, data.proof)
   el('row').replaceChildren(

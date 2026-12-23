@@ -97,7 +97,7 @@ export async function setupRequest(req, res, port, install = installWorkflow) {
   if (
     req.method !== 'POST' ||
     req.headers.host !== host ||
-    req.headers.origin !== 'http://' + host ||
+    req.headers.origin !== 'http://127.0.0.1:' + port ||
     req.headers['content-type'] !== 'application/json' ||
     req.headers['x-foldline-setup'] !== 'install' ||
     req.headers['sec-fetch-site'] !== 'same-origin'
