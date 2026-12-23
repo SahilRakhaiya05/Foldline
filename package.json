@@ -19,6 +19,8 @@
     "order": "node bin/shift.mjs order",
     "recheck": "node bin/recheck.mjs",
     "inspect": "node bin/inspect.mjs",
+    "integrate": "node bin/install.mjs",
+    "watch": "node bin/watch.mjs",
     "propose": "node bin/propose.mjs"
   },
   "keywords": [],
