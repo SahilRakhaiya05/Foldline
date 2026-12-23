@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util'
 import { join, resolve } from 'node:path'
 import { existsSync, mkdirSync, appendFileSync, writeFileSync, realpathSync } from 'node:fs'
 import { chromium } from 'playwright'
-import { discover, localFile, git } from '../src/repo/discover.mjs'
+import { checkoutRoot, discover, localFile, git } from '../src/repo/discover.mjs'
 import { inspectCase } from '../src/repo/pipeline.mjs'
 import { atomic, read } from '../src/evidence/store.mjs'
 
@@ -19,7 +19,7 @@ if (positionals.length !== 1)
   throw new Error(
     'Usage: npm run inspect -- REPOSITORY [--list] [--file path] [--repair] [--sonar KEY]',
   )
-const root = realpathSync(resolve(positionals[0]))
+const root = checkoutRoot(positionals[0])
 if (realpathSync(git(root, 'rev-parse', '--show-toplevel')) !== root)
   throw new Error('Use the repository root')
 const revision = git(root, 'rev-parse', 'HEAD')

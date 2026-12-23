@@ -1,7 +1,7 @@
 import { executable } from '../integrations/tools.mjs'
 import { execFileSync } from 'node:child_process'
-import { lstatSync, readFileSync, realpathSync } from 'node:fs'
-import { resolve, extname, relative, isAbsolute } from 'node:path'
+import { lstatSync, readFileSync, realpathSync, readdirSync } from 'node:fs'
+import { resolve, extname, relative, isAbsolute, join, sep } from 'node:path'
 
 const kinds = [
   ['invoice', /invoice|bill to/i],
@@ -22,6 +22,23 @@ const types = new Map(
     ['binary', 'doc xls ppt rtf pages numbers key'],
   ].flatMap(([type, list]) => list.split(' ').map((ext) => ['.' + ext, type])),
 )
+// Resolve repository names under a local workspace. Never follow a directory symlink.
+export function checkoutRoot(requested) {
+  const base = realpathSync(process.env.FOLDLINE_WORKSPACE || resolve('..'))
+  const path = relative(base, resolve(requested))
+  if (isAbsolute(path) || path.split(sep).includes('..'))
+    throw new Error('Set FOLDLINE_WORKSPACE to the parent of the target checkout')
+  let dir = base
+  for (const component of path.split(sep).filter(Boolean)) {
+    const folder = readdirSync(dir, { withFileTypes: true }).find(
+      (d) => d.isDirectory() && d.name === component,
+    )
+    if (!folder) throw new Error('Choose an existing checkout without symbolic links')
+    dir = join(dir, folder.name)
+  }
+  if (!readdirSync(dir).includes('.git')) throw new Error('Use a Git checkout root')
+  return dir
+}
 export function git(root, ...args) {
   return execFileSync(executable('git'), args, {
     cwd: root,

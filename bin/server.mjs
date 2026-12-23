@@ -1,3 +1,5 @@
+import { repositoryCatalog } from '../src/desk/repositories.mjs'
+let documents = new Map()
 import { readExample } from '../src/evidence/example.mjs'
 import http from 'node:http'
 import fs from 'node:fs/promises'
@@ -17,6 +19,8 @@ const MIME = {
   '.js': 'application/javascript',
   '.json': 'application/json',
   '.png': 'image/png',
+  '.patch': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.pdf': 'application/pdf',
 }
 
@@ -93,6 +97,13 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1:48125')
     const route = url.pathname
     if (assets.has(route)) return await sendFile(res, assets.get(route))
+    if (documents.has(route)) return await sendFile(res, documents.get(route))
+    if (route === '/api/repositories') {
+      const { files, scans } = await repositoryCatalog()
+      documents = files
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      return res.end(JSON.stringify(scans))
+    }
     if (route === '/api/example') {
       const example = await readExample()
       res.writeHead(200, { 'Content-Type': 'application/json' })

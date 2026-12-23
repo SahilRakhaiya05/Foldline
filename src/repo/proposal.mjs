@@ -12,7 +12,7 @@ export function verifyProposal(dir, item, source) {
   assert.ok(eligible(item.before) && item.verified, 'A verified repair is required')
   assert.equal(input.selector, item.before.selector)
   const css = read(join(dir, 'patch.json')).css
-  const values = css.match(/\{\s*([^{}]+?)\s*\}\s*\}$/)?.[1]
+  const values = css.split('{')[2]?.split('}')[0]?.trim()
   assert.ok(values)
   assert.equal(css, canonicalStyle(input.selector, values))
   const candidate = insertStyle(source, css)

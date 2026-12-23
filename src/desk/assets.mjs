@@ -11,9 +11,12 @@ export function assetsFor(runs, runsDir = resolve('runs')) {
 
   // Static routes
   const root = process.cwd()
+  assets.set('/repositories', join(root, 'public', 'repositories.html'))
   assets.set('/desk', join(root, 'public', 'index.html'))
   assets.set('/', join(root, 'public', 'home.html'))
   for (const file of [
+    'repositories.css',
+    'repositories.js',
     'home.css',
     'fonts.css',
     'home.js',

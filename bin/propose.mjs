@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { read } from '../src/evidence/store.mjs'
 import { readGate } from '../src/integrations/gate.mjs'
 import { executable } from '../src/integrations/tools.mjs'
-import { git, localFile } from '../src/repo/discover.mjs'
+import { checkoutRoot, git, localFile, discover } from '../src/repo/discover.mjs'
 import { proofBody, verifyProposal } from '../src/repo/proposal.mjs'
 
 const { values, positionals } = parseArgs({
@@ -22,7 +22,7 @@ assert.ok(
   checkout && /^repo-\d{13}$/.test(id) && /^D\d{3}$/.test(caseId),
   'Use propose -- CHECKOUT RUN_ID D001',
 )
-const root = resolve(checkout)
+const root = checkoutRoot(checkout)
 const folder = resolve('repository-runs')
 const run = readdirSync(folder, { withFileTypes: true }).find(
   (d) => d.isDirectory() && d.name === id,
@@ -37,7 +37,9 @@ assert.match(item.file, /^[\w./-]+\.html?$/i)
 const dir = join(base, item.id)
 assert.equal(git(root, 'rev-parse', 'HEAD'), report.revision, 'Run again on the latest source')
 assert.equal(git(root, 'status', '--porcelain', '--untracked-files=no'), '', 'Use a clean checkout')
-const source = readFileSync(localFile(root, item.file), 'utf8')
+const tracked = discover(root).find((r) => r.format === 'html' && r.file === item.file)
+assert.ok(tracked, 'Only a tracked HTML source can be proposed')
+const source = readFileSync(localFile(root, tracked.file), 'utf8')
 const candidate = verifyProposal(dir, item, source)
 writeFileSync(join(dir, 'proposal.md'), proofBody(report, item))
 console.log('Proof prepared locally in proposal.md')
@@ -63,13 +65,9 @@ function createEntry(endpoint, path, bytes) {
   return { path, mode: '100644', type: 'blob', sha: blob.sha }
 }
 async function publish() {
-  const slug = values.repo
-  assert.match(slug, /^[\w-]+\/[\w.-]+$/)
   const origin = git(root, 'remote', 'get-url', 'origin').replace(/\.git$/, '')
-  assert.ok(
-    ['https://github.com/' + slug, 'git@github.com:' + slug].includes(origin),
-    'Origin must match --repo',
-  )
+  const slug = origin.match(/^(?:https:\/\/github\.com\/|git@github\.com:)([\w-]+\/[\w.-]+)$/)?.[1]
+  assert.ok(slug && slug === values.repo, 'Origin must match --repo')
   assert.equal(item.decision, 'REVIEW', 'HOLD blocks publication')
   const gate = await readGate(report.revision, report.sonar)
   assert.equal(gate.status, 'OK', 'A fresh matching SonarQube gate is required')

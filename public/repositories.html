@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Foldline · Repository inspections</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/repositories.css" />
+    <script type="module" src="/repositories.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="navbar" aria-label="Primary">
+        <a class="logo" href="/"><img src="/mark.svg" alt="" />Foldline</a>
+        <div class="navlinks">
+          <a href="/repositories">Repositories</a> <a href="/#workflow">How it works</a
+          ><a href="/#recovery">Crash recovery</a
+          ><a href="https://github.com/SahilRakhaiya05/Foldline/blob/main/README.md">Docs ↗</a>
+        </div>
+        <div class="navright">
+          <a href="https://github.com/SahilRakhaiya05/Foldline/tree/main">GitHub ↗</a
+          ><a class="action" href="/desk"
+            >Proof desk
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
+          ></a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <small>Repository inspections / local evidence</small>
+      <h1>From source <em>to paper.</em></h1>
+      <p>Inspect tracked documents, compare renders and download a verified print patch.</p>
+      <div class="controls">
+        <label for="scans">Inspection</label
+        ><select id="scans"></select
+        ><button id="refresh">Refresh</button><small id="commit"></small>
+      </div>
+      <div id="empty-state" hidden>
+        <h2>Inspect your first checkout</h2>
+        <p>From the Foldline folder, run the command below. Refresh when it finishes.</p>
+        <pre>npm run inspect -- . --file examples/storefront/invoice.html</pre>
+      </div>
+      <div id="workspace" hidden>
+        <aside id="documents" aria-label="Files"></aside>
+        <section id="result" aria-live="polite"></section>
+      </div>
+      <details>
+        <summary>How to inspect another repository</summary>
+        <p>
+          Use a trusted local Git checkout. Replace the path, filename and SonarQube project key
+          with your own. The first two commands run without a model.
+        </p>
+        <pre>
+npm run inspect -- ../shop --list
+npm run inspect -- ../shop
+npm run inspect -- ../shop --file invoice.html --repair --sonar YOUR_PROJECT_KEY</pre>
+        <p>
+          Scripts and network assets are disabled. For dynamic templates, export a static document
+          first. HTML repair uses Tirion through Omega. No source is overwritten.
+        </p>
+        <p>
+          Review the rendered documents before using the separate PR command.
+          <a href="https://github.com/SahilRakhaiya05/Foldline/blob/main/docs/repositories.md"
+            >Read the full guide ↗</a
+          >
+        </p>
+      </details>
+    </main>
+  </body>
+</html>
