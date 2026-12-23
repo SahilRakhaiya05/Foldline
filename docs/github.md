@@ -58,6 +58,8 @@ Expect CONTENT LOSS on the invoice. Use the Actions workflow's **Run workflow** 
 
 The [first hosted scan](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639) on revision [0b67af4](https://github.com/SahilRakhaiya05/Foldline/commit/0b67af404921b9237f2719ac6e20c91474b8e232) inspected 21 tracked files. The sample invoice was the one eligible repair. It lost 118 tokens and one required phrase. PDFs without rules were flagged as needing expectations. The [current rules](../foldline.json) check the archived examples too. The deliberately clipped originals remain in the repository to exercise detection.
 
+The [follow-up scan](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51377553473) checked 22 files. Seventeen passed. It found the missing final item in both the archived original PDF and the invoice template, and flagged the three interactive screens for layout review. Only the template qualified for automatic repair.
+
 A separate local worker ran on [7601afb](https://github.com/SahilRakhaiya05/Foldline/commit/7601afbe4391ac9f5806de47ab380fa807a0001f). After a provider timeout, a retry with Gemini Flash Lite completed the three Tirion steps under Omega. SonarQube Cloud returned OK for that revision. The publisher found [draft PR #1](https://github.com/SahilRakhaiya05/Foldline/pull/1) already open for this file and skipped a duplicate. The existing PR contains its own earlier PDFs.
 
 | Worker measurement | Expected tokens recovered | Missing required phrases | Pages |
@@ -142,4 +144,3 @@ Set the repository variable **FOLDLINE_STRICT** to **true** for an independent d
 - The public artifacts include filenames, decisions, counts and hashes. Keep secrets out of filenames. Raw documents, screen images, prompts, model output, checkpoints and patches are excluded. Automatic PRs contain the HTML diff and measured proof. For public synthetic fixtures you can explicitly attach the three PDFs using the [manual command](repositories.md).
 - A changed remote HEAD, unsupported filename, modified source, failed proof, stale gate or failed inspection blocks publication. The duplicate check matches the file-specific title, base and same-repository Foldline branch among the first 1,000 open PRs. Renaming a PR can defeat that match. Review or close a stale draft before requesting a replacement. If GitHub rejects PR creation after branch creation, check for an orphaned Foldline branch.
 - Run **npm run inspect -- ../shop --list** to see discovery locally. Compare the SHA in the Actions report with the default branch and the latest Sonar analysis. Confirm the GitHub origin matches the supplied slug. For teams requiring manual approval, keep scans on and use the [local proposal command](repositories.md).
-
