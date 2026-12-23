@@ -11,3 +11,4 @@ runs/
 *.tmp
 test-output-tmp/
 repository-runs/
+site-output/

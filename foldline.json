@@ -118,6 +118,27 @@
         "Packing Instructions",
         "Geometric Faceted Cut"
       ]
+    },
+    "evidence/northwind/before.pdf": {
+      "required": [
+        "NW-2001",
+        "NW-2024",
+        "$1327.80"
+      ]
+    },
+    "evidence/northwind/after.pdf": {
+      "required": [
+        "NW-2001",
+        "NW-2024",
+        "$1327.80"
+      ]
+    },
+    "evidence/northwind/holdout.pdf": {
+      "required": [
+        "NW-2001",
+        "NW-2024",
+        "$1327.80"
+      ]
     }
   }
 }

@@ -1,36 +1,100 @@
 # Foldline
 
-[![Document checks](https://github.com/SahilRakhaiya05/Foldline/actions/workflows/document-qa.yml/badge.svg?branch=main)](https://github.com/SahilRakhaiya05/Foldline/actions/workflows/document-qa.yml) · [Install on GitHub](docs/github.md) · [View an actual scan](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639)
+**Catch the rows that disappear when a document goes to print.** Foldline runs on GitHub Actions, compares the screen with a PDF, and opens a draft pull request for a verified print-only fix.
 
-**An invoice can show the right total while leaving 17 of 24 items off the printout.** Foldline found that failure in its storefront example, proposed a print-only repair with Tirion, and used Omega to verify the change on A4 and Letter. See [the draft PR and its three PDFs](https://github.com/SahilRakhaiya05/Foldline/pull/1).
+[**Compare the PDFs**](https://sahilrakhaiya05.github.io/Foldline/#proof) · [**Install Foldline**](https://sahilrakhaiya05.github.io/Foldline/#install) · [**Review the bot's PR**](https://github.com/SahilRakhaiya05/foldline-invoice-demo/pull/1) · [Setup guide](docs/github.md)
 
-[Inspect a real repository](docs/repositories.md) · [Recorded repair](evidence/repo-1798040706103/report.json) · [Overnight run and limitations](evidence/night-20261222174108715/README.md)
+[![Document checks](https://github.com/SahilRakhaiya05/Foldline/actions/workflows/document-qa.yml/badge.svg?branch=main)](https://github.com/SahilRakhaiya05/Foldline/actions/workflows/document-qa.yml) [![Northwind verification](https://github.com/SahilRakhaiya05/foldline-invoice-demo/actions/workflows/document-qa.yml/badge.svg?branch=main)](https://github.com/SahilRakhaiya05/foldline-invoice-demo/actions/runs/51382421334) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=SahilRakhaiya05_Foldline&metric=alert_status)](https://sonarcloud.io/dashboard?id=SahilRakhaiya05_Foldline)
 
-[Recorded journal](evidence/crash-1797962768507/events.jsonl) · [System design](docs/architecture.md) · [Tirion build record](docs/build.md) · [SonarQube Cloud](https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline) · [MIT](LICENSE)
+## A real GitHub push lost 18 invoice rows
 
-![Foldline landing page with the recorded drill selected](docs/overview.png)
+A [one-line change](https://github.com/SahilRakhaiya05/foldline-invoice-demo/commit/63141d310ddb8886d308f9b9bbd7d4ca49b990b3) made the Northwind Paper Studio invoice scroll on small screens. The $1,327.80 balance still printed. The list ended at NW-2006. A warehouse using that printout would have missed the remaining 18 items.
+
+[GitHub Actions](https://github.com/SahilRakhaiya05/foldline-invoice-demo/actions/runs/51382421334) ran the repair on a hosted Ubuntu runner while the local worker was stopped. Tirion proposed a print rule. Omega coordinated two reprints. The [bot opened draft PR #1](https://github.com/SahilRakhaiya05/foldline-invoice-demo/pull/1) with a [three-line change](https://github.com/SahilRakhaiya05/foldline-invoice-demo/pull/1/files) and the three PDFs. The order uses fictional data.
+
+[![Original invoice ending at NW-2006 and repaired page two ending at NW-2024](docs/northwind-comparison.png)](https://sahilrakhaiya05.github.io/Foldline/#proof)
+
+| Open the actual PR file | Printed items | Matched text tokens | Pages | Final item |
+| --- | ---: | ---: | ---: | --- |
+| [Before · A4](https://github.com/SahilRakhaiya05/foldline-invoice-demo/blob/4f99afb1ed816db7625266e534c3f2d083a892c3/foldline-proof/repo-1798043540930/D002/before.pdf) | 6 / 24 | 64 / 189 | 1 | Missing |
+| [After · A4](https://github.com/SahilRakhaiya05/foldline-invoice-demo/blob/4f99afb1ed816db7625266e534c3f2d083a892c3/foldline-proof/repo-1798043540930/D002/after.pdf) | 24 / 24 | 189 / 189 | 2 | NW-2024 |
+| [Independent replay · US Letter](https://github.com/SahilRakhaiya05/foldline-invoice-demo/blob/4f99afb1ed816db7625266e534c3f2d083a892c3/foldline-proof/repo-1798043540930/D002/holdout.pdf) | 24 / 24 | 189 / 189 | 2 | NW-2024 |
+
+The screen text digest stayed unchanged. The [stored report](evidence/northwind/report.json) records the SHA-256 of each PDF. The [source](https://github.com/SahilRakhaiya05/foldline-invoice-demo/commit/ca0643367e4fee46d2dbf82fa44c34a7b4bb9b7a) and the [bot commit](https://github.com/SahilRakhaiya05/foldline-invoice-demo/commit/4f99afb1ed816db7625266e534c3f2d083a892c3) both passed SonarQube Cloud analysis. This repair job took 14 minutes and 8 seconds. A reviewer still needs to check page breaks and approve the change.
+
+~~~css
+@media print {
+  .items { height: auto; max-height: none; overflow: visible; }
+}
+~~~
 
 ## Check your own repository on every push
 
-From a Foldline checkout, run **npm run integrate -- ../shop**. Replace shop with a new or existing Git repository. Review the generated file in shop, then commit and push it there.
+**From the browser** — [Open setup](https://sahilrakhaiya05.github.io/Foldline/#install), enter your GitHub repository and default branch, and select **Open GitHub setup**. Review the prefilled workflow and commit it on GitHub. For branch protection, propose it through a PR. If your editor loses the prefill, [download the same pinned workflow](https://sahilrakhaiya05.github.io/Foldline/document-qa.yml) and save it as **.github/workflows/document-qa.yml**.
+
+**One-click installation with GitHub CLI** — Use Node 24, Git and [GitHub CLI](https://cli.github.com/) signed in with permission to write workflows. From a trusted Foldline checkout, run the installer below. It needs no npm dependencies.
 
 ~~~sh
-cd ../shop
-git add .github/workflows/document-qa.yml
-git commit -m "Check printed documents on push"
-git push
+git clone https://github.com/SahilRakhaiya05/Foldline.git
+cd Foldline
+npm run setup
 ~~~
 
-Open **Actions → Foldline** for the summary and downloadable proof. Branch checks run without model credentials. For example, when a change clips the [storefront invoice](examples/storefront/invoice.html), the [first hosted report](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639) shows 118 missing tokens and a missing required phrase. A local repair replay recovered all 188 expected tokens on A4 and Letter and found the existing draft for the same file.
+Open the local link it prints. Enter **owner/repo** and the default branch. Click **Install workflow** once to commit the checks. The installer refuses to overwrite another workflow. End the setup session with Ctrl+C. Future runs continue on GitHub while your PC is off.
 
-| What you want | Setup |
+| Goal | Configuration |
 | --- | --- |
-| Check tracked documents on push | [Install the pinned workflow](docs/github.md#install-in-an-existing-repository) |
-| See the failure in a new project | [Copy the invoice and three expectations](docs/github.md#try-a-new-project-with-a-known-failure) |
-| Fail a check on missing content | Set the Actions variable **FOLDLINE_STRICT** to **true** |
-| Open verified draft PRs automatically | [Choose the local worker or a protected GitHub environment](docs/github.md#choose-one-repair-worker) |
+| Inspect tracked documents | The default installation uses a read-only scan job. Open **Actions → Foldline** for the summary and downloadable report. |
+| Open verified draft PRs | For public repos you administer, select **Enable automatic draft PRs** before installing. Enter the public SonarQube Cloud project key. The latest default-branch commit must already pass its quality gate. |
+| Block missing content | Set **FOLDLINE_STRICT** to **true** and require the document-policy check in your branch rules. |
+| Publish all three PDFs | Only for public test data, set **FOLDLINE_INCLUDE_PDFS** to **true**. By default, the PR includes metrics and hashes. |
+| Copy the file locally | From Foldline, run **npm run integrate -- ../shop**, review the new workflow, commit it in shop and push. |
 
-GitHub-hosted repairs run on fresh Ubuntu runners even while your PC is off. The default hosted provider runs Qwen3 through llama.cpp on the runner with no personal model key. Publishing requires a matching, passing SonarQube Cloud analysis. Omega coordinates diagnosis, a restricted print-only CSS change, two independent paper sizes and a review. Only the default branch can trigger automatic publishing. Nothing merges automatically. The [GitHub guide](docs/github.md) covers permissions, privacy, troubleshooting and the complete workflow diagram.
+The draft option sets up the repair environment for your default branch, two Actions variables and GitHub's repository-wide permission to create and approve pull requests. Foldline only creates drafts. The [GitHub guide](docs/github.md) covers organization restrictions, manual setup, existing repositories and private data. No personal model key is required.
+
+## How a push becomes a verified PR
+
+~~~mermaid
+flowchart TD
+    push["Developer pushes a branch"] --> filter{"Default or feature branch?"}
+    filter -->|"Generated foldline branch, tag or deletion"| skip["Skip to prevent loops"]
+    filter -->|"Regular branch"| scan["Read-only checkout at the pushed SHA"]
+    scan --> discover["List tracked documents and read foldline.json"]
+    discover --> kind{"Document format"}
+    kind -->|"Static HTML"| chrome["Chrome measures the screen and prints A4"]
+    kind -->|"PDF, Office or text"| extract["Extract text and check required phrases"]
+    kind -->|"Dynamic or unsupported"| export["Request a static export"]
+    chrome --> measure["Compare text counts, required phrases, totals and page content"]
+    extract --> report["Publish JSON and Markdown with counts and hashes"]
+    export --> report
+    measure --> report
+    report --> policy["Optional strict check for missing or inconsistent content"]
+    report --> eligible{"Default branch, repairs enabled and eligible HTML clipping?"}
+    eligible -->|"No"| stop["Keep findings for review"]
+    eligible -->|"Yes"| fresh["Fresh checkout in the restricted repair environment"]
+    fresh --> sonar{"SonarQube passes for this exact SHA?"}
+    sonar -->|"No"| hold["Stop publication"]
+    sonar -->|"Yes"| omega["Omega starts a checkpointed workflow"]
+    omega --> propose["Tirion diagnoses the scrolling container and proposes print CSS"]
+    propose --> css{"Allowed selector and declarations?"}
+    css -->|"No"| hold
+    css -->|"Yes"| a4["Replay A4"]
+    css -->|"Yes"| letter["Replay US Letter"]
+    a4 --> verify{"Both pass and screen text unchanged?"}
+    letter --> verify
+    verify -->|"No"| hold
+    verify -->|"Yes"| review["Tirion records a review"]
+    review --> recheck{"Proof hashes, remote HEAD, source and gate still match?"}
+    recheck -->|"No"| hold
+    recheck -->|"Yes"| duplicate{"Matching PR already open?"}
+    duplicate -->|"Yes"| keep["Keep the existing PR"]
+    duplicate -->|"No"| draft["GitHub Actions creates a new branch and draft PR"]
+    draft --> human["Maintainer checks the diff, page breaks and branch checks"]
+~~~
+
+The normal scan skips target application scripts. Automatic source edits cover static HTML with a single identifiable scrolling container. An incorrect total, ambiguous selector, stale gate or unverifiable replay prevents that document from being published. PDF, Office and text checks rely on expected content. Inspect the [format matrix](docs/repositories.md) for limits. Token matches do not prove reading order or visual alignment.
+
+[Architecture](docs/architecture.md) · [Tirion build record](docs/build.md) · [Recovery journal](evidence/crash-1797962768507/events.jsonl) · [Overnight run and limitations](evidence/night-20261222174108715/README.md) · [MIT](LICENSE)
 
 ## Get started in a minute
 
@@ -43,7 +107,7 @@ npm ci
 npm start
 ~~~
 
-Open [Repositories](http://127.0.0.1:48125/repositories) to inspect the recorded invoice. Select **Show page 2** to see FL-1024. The original contains 70 of 188 expected text tokens. The two repaired outputs contain all 188. Page headers may repeat, so these counts measure expected content recovered, not total words printed.
+Open [the landing page](http://127.0.0.1:48125/#proof) for the Northwind repair. In [Repositories](http://127.0.0.1:48125/repositories), inspect the separate storefront example. Select **Show page 2** to see FL-1024. The original contains 70 of 188 expected text tokens. The two repaired outputs contain all 188. Page headers may repeat, so these counts measure expected content recovered, not total words printed.
 
 ![Repository inspection with A4 and Letter evidence](docs/repository-desk.png)
 

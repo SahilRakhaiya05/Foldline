@@ -8,6 +8,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs && python -m unittest discover -s test",
+    "setup": "node bin/server.mjs --setup",
+    "pages": "node bin/pages.mjs",
     "start": "node bin/server.mjs",
     "demo": "node bin/shift.mjs demo",
     "night": "node bin/shift.mjs night",

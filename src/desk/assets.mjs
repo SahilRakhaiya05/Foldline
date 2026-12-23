@@ -11,6 +11,18 @@ export function assetsFor(runs, runsDir = resolve('runs')) {
 
   // Static routes
   const root = process.cwd()
+  assets.set('/document-qa.yml', join(root, '.github', 'workflows', 'document-qa.yml'))
+  for (const filename of [
+    'before.pdf',
+    'after.pdf',
+    'holdout.pdf',
+    'before1.png',
+    'after2.png',
+    'holdout2.png',
+    'report.json',
+  ]) {
+    assets.set('/northwind/' + filename, join(root, 'evidence', 'northwind', filename))
+  }
   assets.set('/repositories', join(root, 'public', 'repositories.html'))
   assets.set('/desk', join(root, 'public', 'index.html'))
   assets.set('/', join(root, 'public', 'home.html'))
@@ -20,6 +32,8 @@ export function assetsFor(runs, runsDir = resolve('runs')) {
     'home.css',
     'fonts.css',
     'home.js',
+    'connect.js',
+    'install-url.js',
     'facts.js',
     'mark.svg',
     'press.svg',

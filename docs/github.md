@@ -4,6 +4,21 @@ A storefront invoice can show every item on screen and still lose rows when prin
 
 [Copy the workflow](../.github/workflows/document-qa.yml) · [See an actual run](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639) · [Review the example PR](https://github.com/SahilRakhaiya05/Foldline/pull/1)
 
+## One-click installation
+
+[Open the public setup form](https://sahilrakhaiya05.github.io/Foldline/#install) to prefill the GitHub file editor. You choose the target, review the workflow and commit on GitHub. For a protected branch, open a PR. If the editor does not retain the prefill, download the workflow from the form.
+
+For a direct install on a branch you can write, sign in with GitHub CLI on GitHub.com with workflow access and run **npm run setup** from a trusted Foldline checkout using Node 24. Open the loopback link it prints, enter the repository and default branch, then click **Install workflow**. It creates a single file with a commit through GitHub CLI. No GitHub token goes to the browser. End the temporary setup session with Ctrl+C.
+
+For automatic repairs on a public repository you administer, first enable SonarQube Cloud analysis on the default branch and wait for a green analysis of its latest commit. In the same setup form, select **Enable automatic draft PRs** and enter the project key. This opts into the following changes.
+
+1. Verify the base SHA and gate, then add the pinned workflow if absent.
+2. Create **foldline-repair** with a deployment branch rule for the default branch, or check that an existing environment has that restriction.
+3. Enable the repository-wide Actions permission to create and approve pull requests. GitHub bundles the permissions. Foldline only creates drafts.
+4. Set **FOLDLINE_SONAR_PROJECT** and **FOLDLINE_REPAIR**. Leave PDF publishing off. A new installation requests a run. An identical existing workflow will use the settings on the next push.
+
+A conflicting file, branch rule or variable needs manual review. Installation involves several GitHub requests. If one fails after the commit, check repository settings and the workflow before retrying. For manual setup, follow Option B below.
+
 ## Install in an existing repository
 
 Start in a directory containing your Git checkout named shop. Substitute your repository path, including quotes around paths with spaces. For a target outside the workspace, set **FOLDLINE_WORKSPACE** to the absolute path of its parent directory before installation. Only Node 24 and Git are needed on the installation machine. The installer copies one file into shop. It leaves existing custom workflows alone and never commits or pushes for you.
@@ -55,6 +70,10 @@ git push -u origin HEAD
 Expect CONTENT LOSS on the invoice. Use the Actions workflow's **Run workflow** button on the default branch to repeat the check after configuring repairs. To try an existing clean export, add its exact path and required phrases to the same map. A removed or renamed expected file is reported as MISSING FILE. Update the map when moving documents intentionally. Avoid customer names, account numbers and other private data in test cases.
 
 ## What actually ran
+
+The [Northwind demo](https://github.com/SahilRakhaiya05/foldline-invoice-demo) ran on GitHub with the desktop worker stopped. The [successful push run](https://github.com/SahilRakhaiya05/foldline-invoice-demo/actions/runs/51382421334) verified 189 of 189 tokens on both paper sizes. [GitHub Actions opened the draft](https://github.com/SahilRakhaiya05/foldline-invoice-demo/pull/1) with all three PDFs. The earlier test had stopped at publication because the publisher expected a human maintainer. The hosted publisher now checks the event, repository name and numeric ID, default branch and exact SHA. GitHub enforces the job token permissions.
+
+### Earlier storefront example
 
 The [first hosted scan](https://github.com/SahilRakhaiya05/Foldline/actions/runs/51376677639) on revision [0b67af4](https://github.com/SahilRakhaiya05/Foldline/commit/0b67af404921b9237f2719ac6e20c91474b8e232) inspected 21 tracked files. The sample invoice was the one eligible repair. It lost 118 tokens and one required phrase. PDFs without rules were flagged as needing expectations. The [current rules](../foldline.json) check the archived examples too. The deliberately clipped originals remain in the repository to exercise detection.
 

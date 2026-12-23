@@ -1,0 +1,73 @@
+{
+  "id": "repo-1798043540930",
+  "revision": "ca0643367e4fee46d2dbf82fa44c34a7b4bb9b7a",
+  "summary": {
+    "total": 2,
+    "findings": 0,
+    "passed": 1,
+    "eligible": 1,
+    "verified": 1,
+    "errors": 0
+  },
+  "items": [
+    {
+      "file": "README.md",
+      "id": "D001",
+      "format": "text",
+      "decision": "PASS",
+      "eligible": false,
+      "verified": false,
+      "before": {
+        "paper": null,
+        "found": 0,
+        "expected": 0,
+        "missingCount": 0,
+        "pages": 1,
+        "artifactHash": "dbd71f538050b45e102ef84fe0dd9063b1e5d20c236475416d90163999bff478",
+        "missingAnchors": 0,
+        "blankPages": 0
+      },
+      "after": null,
+      "holdout": null
+    },
+    {
+      "file": "invoice.html",
+      "id": "D002",
+      "format": "html",
+      "decision": "REVIEW",
+      "eligible": true,
+      "verified": true,
+      "gate": "OK",
+      "before": {
+        "paper": "A4",
+        "found": 64,
+        "expected": 189,
+        "missingCount": 125,
+        "pages": 1,
+        "artifactHash": "1cd617a271009ab68b0e4a5c25c0ac7af2ecac808a00c2f612e32a0ed431359f",
+        "missingAnchors": 1,
+        "blankPages": 0
+      },
+      "after": {
+        "paper": "A4",
+        "found": 189,
+        "expected": 189,
+        "missingCount": 0,
+        "pages": 2,
+        "artifactHash": "ea215368375c212272f5e6c5a9f482cbd89efbc7f8618c6f8dca367dce419d06",
+        "missingAnchors": 0,
+        "blankPages": 0
+      },
+      "holdout": {
+        "paper": "Letter",
+        "found": 189,
+        "expected": 189,
+        "missingCount": 0,
+        "pages": 2,
+        "artifactHash": "85487c693cd58f0cbb4e599566dbe7453b46cc743574e0ac7fe68ea4f30ac673",
+        "missingAnchors": 0,
+        "blankPages": 0
+      }
+    }
+  ]
+}

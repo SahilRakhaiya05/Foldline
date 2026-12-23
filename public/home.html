@@ -3,29 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Foldline — Print regression testing for dispatch lists</title>
+    <title>Foldline — Catch missing invoice rows on GitHub</title>
     <meta
       name="description"
-      content="Inspect dispatch lists in Chrome, find missing rows on paper and verify a print-only repair with Tirion and Omega."
+      content="Check printed documents on GitHub. Compare the real before and after PDFs for a 24-item invoice and install Foldline."
     />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/fonts.css" />
     <link rel="stylesheet" href="/home.css" />
     <script type="module" src="/home.js"></script>
+    <script type="module" src="/connect.js"></script>
   </head>
   <body>
     <header>
       <nav class="navbar" aria-label="Primary">
         <a class="logo" href="/"><img src="/mark.svg" alt="" />Foldline</a>
         <div class="navlinks">
-          <a href="/repositories">Repositories</a> <a href="/#workflow">How it works</a
-          ><a href="/#recovery">Crash recovery</a
+          <a href="#proof">GitHub demo</a> <a href="#workflow">How it works</a
+          ><a href="#recovery">Crash recovery</a
           ><a href="https://github.com/SahilRakhaiya05/Foldline/blob/main/README.md">Docs ↗</a>
         </div>
         <div class="navright">
           <a href="https://github.com/SahilRakhaiya05/Foldline/tree/main">GitHub ↗</a
-          ><a class="action" href="/desk"
-            >Proof desk
+          ><a class="action" href="#install"
+            >Add to GitHub
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
           ></a>
         </div>
@@ -34,18 +35,20 @@
     <main>
       <section class="hero frame">
         <div class="copy">
-          <div class="eyebrow"><span class="register"></span>Automated print QA</div>
+          <div class="eyebrow"><span class="register"></span>Print checks for GitHub</div>
           <h1>Catch what<br />goes missing<br /><em>in print.</em></h1>
           <p>
-            Find missing text in invoices, reports and dispatch lists. Tirion proposes print fixes.
-            Omega verifies them on A4 and Letter.
+            Find missing rows before an invoice leaves the warehouse. Foldline checks each push and
+            opens a draft PR with print evidence.
           </p>
           <div class="actions">
-            <a class="action primary" href="/desk"
-              >Open proof desk
+            <a class="action primary" href="#proof"
+              >Compare PDFs
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
             ></a>
-            <a class="secondary" href="/repositories"
+            <a
+              class="secondary"
+              href="https://github.com/SahilRakhaiya05/foldline-invoice-demo/pull/1"
               ><svg aria-hidden="true" viewBox="0 0 24 24">
                 <circle
                   cx="12"
@@ -56,7 +59,7 @@
                   stroke-width="1.6"
                 />
                 <path d="M10 7.5v9l7-4.5Z" /></svg
-              >Inspect a repository</a
+              >View bot PR #1 ↗</a
             >
           </div>
         </div>
@@ -68,19 +71,203 @@
             src="/press.svg"
             width="640"
             height="560"
-            alt="Illustrated dispatch printer with the first missing rows highlighted, starting at L012."
+            alt="Illustrated invoice printer highlighting the first lost item, NW-2007."
           />
           <a
-            href="#workflow"
+            href="#proof"
             class="flag"
             aria-label="Inspect the missing lines in the recorded example"
             ><span class="pointer"></span
-            ><span class="badge"><b>!</b><span id="omission">Inspect rows</span> ↘</span></a
+            ><span class="badge"><b>!</b><span id="omission">18 items missing</span> ↘</span></a
           >
-          <figcaption>Fig. 01 &nbsp;/&nbsp; Sample C001</figcaption>
+          <figcaption>Fig. 01 &nbsp;/&nbsp; NW-2042</figcaption>
         </figure>
       </section>
-      <section class="readout" aria-label="Latest shift">
+      <section class="readout" aria-label="GitHub proof">
+        <div class="frame counters">
+          <div class="monitor">
+            <span class="eyebrow connected">GitHub Actions</span
+            ><a
+              class="runlink"
+              href="https://github.com/SahilRakhaiya05/foldline-invoice-demo/actions/runs/51382421334"
+              >View the run ↗</a
+            >
+          </div>
+          <div><strong>6 / 24</strong><span>Items before</span></div>
+          <div><strong>24 / 24</strong><span>Items after</span></div>
+          <div><strong>189 / 189</strong><span>Text tokens matched</span></div>
+          <div><strong>A4 + Letter</strong><span>Both papers verified</span></div>
+        </div>
+      </section>
+      <section id="proof" class="frame chapter">
+        <div class="eyebrow"><i>01</i> GitHub Actions &nbsp;/&nbsp; Northwind Paper Studio</div>
+        <h2>Same total. <em>18 lost items.</em></h2>
+        <div class="proofIntro">
+          <p>
+            Invoice NW-2042 still showed $1,327.80. A scrolling list cut off every item after
+            NW-2006 in print. GitHub Actions opened a draft PR with a print-only fix and these three
+            PDFs.
+          </p>
+          <a class="action" href="https://github.com/SahilRakhaiya05/foldline-invoice-demo/pull/1"
+            >Review draft PR #1 ↗</a
+          >
+        </div>
+        <div class="printPair">
+          <article class="printCard">
+            <div class="printTop"><small>Before · A4</small><strong>6 of 24 items</strong></div>
+            <a class="sheet" href="northwind/before.pdf" target="_blank" rel="noopener">
+              <img
+                loading="lazy"
+                src="northwind/before1.png"
+                alt="Open the original A4 PDF. The list stops at NW-2006, Archive boxes."
+              />
+            </a>
+            <div class="sheetFoot">
+              <span>64 / 189 tokens · 1 page</span
+              ><a href="northwind/before.pdf" target="_blank" rel="noopener">Original PDF ↗</a>
+            </div>
+          </article>
+          <article class="printCard fixed">
+            <div class="printTop">
+              <small>After · <span id="paper">A4</span></small
+              ><strong>24 of 24 items</strong>
+            </div>
+            <a
+              class="sheet"
+              id="fixedLink"
+              href="northwind/after.pdf#page=2"
+              target="_blank"
+              rel="noopener"
+            >
+              <img
+                loading="lazy"
+                id="fixedPage"
+                src="northwind/after2.png"
+                alt="Open repaired A4 page 2. The final row is NW-2024, Recycled fill."
+              />
+            </a>
+            <div class="sheetFoot">
+              <span>189 / 189 tokens · 2 pages</span
+              ><a href="northwind/after.pdf" target="_blank" rel="noopener">A4 PDF ↗</a
+              ><a href="northwind/holdout.pdf" target="_blank" rel="noopener">Letter PDF ↗</a>
+            </div>
+          </article>
+        </div>
+        <div class="proofTools">
+          <span id="paperNote" aria-live="polite"
+            >A4 · Page 2 shows the last six items and the balance.</span
+          >
+          <div class="toggle" role="group" aria-label="Repaired paper size">
+            <button type="button" aria-pressed="true" id="a4">A4</button>
+            <button type="button" aria-pressed="false" id="letter">Letter</button>
+          </div>
+        </div>
+        <details class="inspectFix">
+          <summary>Inspect the print fix and check the PDF hashes</summary>
+          <p>
+            Tirion proposed the CSS below. Omega coordinated the reprints. Screen text stayed
+            unchanged, and the SonarQube gate passed for the source commit. A maintainer still
+            reviews the page breaks.
+          </p>
+          <pre>@media print { .items { height:auto; max-height:none; overflow:visible; } }</pre>
+          <div class="proofLinks">
+            <a
+              href="https://github.com/SahilRakhaiya05/foldline-invoice-demo/commit/63141d310ddb8886d308f9b9bbd7d4ca49b990b3"
+              >Breaking change ↗</a
+            >
+            <a href="https://github.com/SahilRakhaiya05/foldline-invoice-demo/pull/1/files"
+              >Verified patch ↗</a
+            ><a href="northwind/report.json">Report &amp; SHA-256</a
+            ><a href="https://sonarcloud.io/dashboard?id=SahilRakhaiya05_foldline-invoice-demo"
+              >SonarQube ↗</a
+            >
+          </div>
+        </details>
+      </section>
+      <section id="install">
+        <div class="frame chapter">
+          <div class="eyebrow"><i>02</i> Setup &nbsp;/&nbsp; GitHub.com</div>
+          <h2>Check <em>your repository.</em></h2>
+          <div class="split">
+            <div>
+              <p>
+                Run document checks on each branch push. GitHub hosts the runner. Your PC can stay
+                off.
+              </p>
+              <p class="explain">
+                Start with read-only checks. To enable verified draft PRs, connect your public
+                SonarQube Cloud project and follow the
+                <a
+                  href="https://github.com/SahilRakhaiya05/Foldline/blob/main/docs/github.md#option-b--run-entirely-on-github"
+                  >repair setup</a
+                >.
+              </p>
+              <div class="proofLinks">
+                <a href="document-qa.yml" download>Download workflow ↓</a
+                ><a href="https://github.com/SahilRakhaiya05/Foldline/blob/main/docs/github.md"
+                  >Setup guide ↗</a
+                >
+              </div>
+            </div>
+            <form id="connect">
+              <label for="repoName">GitHub repository</label>
+              <input
+                id="repoName"
+                required
+                placeholder="owner/repository or GitHub URL"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="220"
+              />
+              <label for="branchName">Default branch</label>
+              <input
+                id="branchName"
+                required
+                value="main"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="125"
+              />
+              <div id="repairOption" hidden>
+                <label
+                  ><input id="enableRepairs" type="checkbox" /> Enable automatic draft PRs</label
+                >
+                <div id="repairSettings" hidden>
+                  <p>
+                    For public repos you administer. This restricts a new repair environment to your
+                    default branch, sets the two Foldline variables and lets Actions create and
+                    approve PRs across this repository. Foldline only creates drafts.
+                  </p>
+                  <label for="sonarKey">SonarQube Cloud project key</label>
+                  <input
+                    id="sonarKey"
+                    autocomplete="off"
+                    placeholder="owner_project"
+                    maxlength="200"
+                  />
+                </div>
+              </div>
+              <p id="setupHint">
+                Review and commit the prefilled workflow on GitHub. Foldline never asks for a token.
+              </p>
+              <button class="action primary" id="setupButton" type="submit">
+                Open GitHub setup ↗
+              </button>
+              <div id="setupResult" role="status"></div>
+            </form>
+          </div>
+          <details class="localGuide">
+            <summary>Install in one click with GitHub CLI</summary>
+            <p>
+              From a trusted Foldline checkout, sign in with GitHub CLI and run
+              <code>npm run setup</code>. Open the printed local link, enter a repository you
+              maintain and select Install workflow. This commits one workflow directly to its
+              default branch. Existing workflows are preserved.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section class="readout localOnly" aria-label="Latest shift">
         <div class="frame counters">
           <div class="monitor">
             <span id="activity" class="eyebrow">Local shift</span
@@ -93,7 +280,7 @@
         </div>
       </section>
       <section id="workflow" class="frame chapter">
-        <div class="eyebrow"><i>01</i> Recorded example &nbsp;/&nbsp; C001</div>
+        <div class="eyebrow"><i>03</i> Dispatch example &nbsp;/&nbsp; C001</div>
         <h2>One order, <em>two prints.</em></h2>
         <div class="split">
           <div class="walk">
@@ -151,7 +338,7 @@
       </section>
       <section id="recovery">
         <div class="frame chapter">
-          <div class="eyebrow"><i>02</i> Omega recovery &nbsp;/&nbsp; Recorded drill</div>
+          <div class="eyebrow"><i>04</i> Omega recovery &nbsp;/&nbsp; Recorded drill</div>
           <h2>What survived <em>the crash?</em></h2>
           <p id="recovery-note">
             The test killed the worker after it saved the repair. A second process picked up at
@@ -174,7 +361,7 @@
       <a href="/" class="logo"><img src="/mark.svg" alt="" />Foldline</a
       ><a href="https://sonarcloud.io/project/overview?id=SahilRakhaiya05_Foldline"
         >SonarQube Cloud ↗</a
-      ><a href="/desk">Proof desk →</a>
+      ><a href="/repositories">Repositories</a><a href="/desk">Proof desk →</a>
     </footer>
   </body>
 </html>

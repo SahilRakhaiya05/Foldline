@@ -1,3 +1,5 @@
+import { setupRequest } from '../src/desk/install.mjs'
+const setup = process.argv.includes('--setup')
 import { repositoryCatalog } from '../src/desk/repositories.mjs'
 let documents = new Map()
 import { readExample } from '../src/evidence/example.mjs'
@@ -13,6 +15,7 @@ const RUNS_DIR = path.resolve(process.env.FOLDLINE_RUNS || 'runs')
 let assets = assetsFor([])
 
 const MIME = {
+  '.yml': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.html': 'text/html; charset=utf-8',
@@ -104,6 +107,13 @@ const server = http.createServer(async (req, res) => {
     )
     const url = new URL(req.url, 'http://127.0.0.1:48125')
     const route = url.pathname
+    if (setup && route === '/api/install')
+      return await setupRequest(req, res, server.address().port)
+    if (setup && route === '/') {
+      const html = await fs.readFile(assets.get('/'), 'utf8')
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+      return res.end(html.replace('<body>', '<body data-setup>'))
+    }
     if (assets.has(route)) return await sendFile(res, assets.get(route))
     if (documents.has(route)) return await sendFile(res, documents.get(route))
     if (route === '/api/repositories') {
@@ -128,6 +138,10 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404)
   res.end()
 })
-server.listen(Number(process.env.FOLDLINE_PORT || 48125), '127.0.0.1', () =>
-  console.log('Foldline http://127.0.0.1:' + server.address().port),
-)
+server.listen(setup ? 0 : Number(process.env.FOLDLINE_PORT || 48125), '127.0.0.1', () => {
+  console.log('Foldline http://127.0.0.1:' + server.address().port + (setup ? '/#install' : ''))
+  if (setup)
+    console.log(
+      'GitHub installation enabled on this loopback address. Close with Ctrl+C after setup.',
+    )
+})

@@ -36,7 +36,9 @@ function showLine(data) {
   const id = el('row').value
   const item = data.order.find((r) => r.id === id)
   const match = data.after.rows.find((r) => r.id === id)
-  el('jump').href = '/desk?run=' + data.proof.id + '&line=' + id
+  el('jump').href = document.body.hasAttribute('data-static')
+    ? './sample/after.pdf#page=' + match.page
+    : '/desk?run=' + data.proof.id + '&line=' + id
   el('product').textContent = item.name
   el('sku').textContent = id + '  /  ' + item.sku + '  /  Qty ' + item.qty
   el('where').textContent = 'Page ' + match.page + ' · ' + id
@@ -50,9 +52,10 @@ function showLine(data) {
     '   /   HOLD · Main was scanned at a different revision.'
 }
 async function example() {
-  const data = await read('/api/example')
+  const data = await read(
+    document.body.hasAttribute('data-static') ? './example.json' : '/api/example',
+  )
   const steps = recoverySteps(data.events, data.proof)
-  el('omission').textContent = data.before.missing.length + ' lines missing'
   el('row').replaceChildren(
     ...data.before.missing.map(
       (id) => new Option(id + '  /  ' + data.order.find((r) => r.id === id).sku, id),
@@ -87,5 +90,7 @@ example().catch(() => {
   el('product').textContent = 'Recorded sample unavailable'
   el('recovery-note').textContent = 'The recovery evidence could not be verified.'
 })
-void refresh()
-setInterval(refresh, 15000)
+if (!document.body.hasAttribute('data-static')) {
+  void refresh()
+  setInterval(refresh, 15000)
+}
