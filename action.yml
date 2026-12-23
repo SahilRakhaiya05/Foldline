@@ -7,8 +7,11 @@ inputs:
   sonar:
     description: Public SonarQube Cloud project key
     default: ''
+  include-pdfs:
+    description: Attach original and replayed PDFs for public synthetic examples only
+    default: 'false'
   gemini-key:
-    description: Tirion provider credential for the optional repair job
+    description: Optional Gemini override for the runner-local Tirion model
     default: ''
 outputs:
   findings:
@@ -39,14 +42,9 @@ runs:
       if: inputs.mode == 'repair'
       shell: bash
       working-directory: ${{ github.action_path }}
-      run: |
-        cd "$RUNNER_TEMP"
-        curl --proto '=https' --proto-redir '=https' -fsSL --retry 3 https://github.com/tirioncode/tirion/releases/download/v0.5.0.983/tirion-x86_64-unknown-linux-musl.tar.gz -o tirion.tar.gz
-        echo "1f6485f557e6669a2d766d57c0500490cc8fe2ecbd40a606ba7b7773d5b0529e  tirion.tar.gz" | sha256sum -c -
-        tar xzf tirion.tar.gz tirion
-        mkdir -p tirion-home/config
-        cp "$GITHUB_ACTION_PATH/ci/tirion.toml" tirion-home/config/user-settings.toml
-        ./tirion --version
+      env:
+        PROVIDER: ${{ inputs.gemini-key != '' && 'gemini' || 'runner' }}
+      run: bash ci/prepare.sh
     - name: Inspect all supported documents
       id: inspect
       shell: bash
@@ -59,16 +57,7 @@ runs:
         FOLDLINE_TIRION: ${{ runner.temp }}/tirion
         FOLDLINE_PYTHON: ${{ runner.temp }}/print-env/bin/python
         FOLDLINE_WORKSPACE: ${{ github.workspace }}
-      run: |
-        args=()
-        if [[ "$MODE" == repair ]]; then
-          test "$GITHUB_REF" = "refs/heads/$(jq -r .repository.default_branch "$GITHUB_EVENT_PATH")"
-          : "${FOLDLINE_MODEL_KEY:?Set the FOLDLINE_GEMINI_KEY environment secret}"
-          : "${SONAR_PROJECT:?Set the FOLDLINE_SONAR_PROJECT repository variable}"
-          args+=(--repair --sonar "$SONAR_PROJECT")
-        fi
-        test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
-        node bin/inspect.mjs "$GITHUB_WORKSPACE" --ci "${args[@]}"
+      run: bash ci/inspect.sh
     - name: Attach measurements and hashes
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -84,6 +73,7 @@ runs:
       shell: bash
       working-directory: ${{ github.action_path }}
       env:
+        FOLDLINE_INCLUDE_PDFS: ${{ inputs.include-pdfs }}
         GH_TOKEN: ${{ github.token }}
         FOLDLINE_WORKSPACE: ${{ github.workspace }}
       run: |

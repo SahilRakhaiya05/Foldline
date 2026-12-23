@@ -1,0 +1,13 @@
+[provider_profiles.llamacpp]
+service = "llamacpp"
+base_url = "http://127.0.0.1:9931/v1"
+authentication = { primary = { source = "none" } }
+default_build_base_model = "qwen3-4b-instruct"
+
+[model_profiles.runner]
+provider_profile = "llamacpp"
+base_model = "qwen3-4b-instruct"
+
+[roles]
+build = "runner"
+utility = "runner"

@@ -136,11 +136,25 @@ async function publish() {
     head: branch,
     base: repo.default_branch,
     draft: true,
-    body: proofBody(report, item, links),
+    body: proofBody(report, item, links) + runLinks(slug),
   })
   writeFileSync(
     join(dir, 'pull-request.json'),
     JSON.stringify({ url: pr.html_url, revision: commit.sha }),
   )
   console.log('Draft PR', pr.html_url)
+}
+
+function runLinks(slug) {
+  if (process.env.GITHUB_REPOSITORY !== slug || !/^\d+$/.test(process.env.GITHUB_RUN_ID ?? ''))
+    return ''
+  return (
+    '\n\n[GitHub Actions evidence](https://github.com/' +
+    slug +
+    '/actions/runs/' +
+    process.env.GITHUB_RUN_ID +
+    ') · [SonarQube Cloud](https://sonarcloud.io/dashboard?id=' +
+    encodeURIComponent(report.sonar) +
+    ')'
+  )
 }

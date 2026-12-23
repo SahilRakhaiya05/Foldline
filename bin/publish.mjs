@@ -9,10 +9,11 @@ if (!/^repo-\d{13}$/.test(id)) throw new Error('Invalid inspection ID')
 const report = read(join('repository-runs', id, 'report.json'))
 const items = publishable(report, sha)
 console.log(items.length, 'verified proposals on', sha)
+const pdfArgs = process.env.FOLDLINE_INCLUDE_PDFS === 'true' ? ['--include-pdfs'] : []
 for (const item of items) {
   execFileSync(
     process.execPath,
-    ['bin/propose.mjs', root, id, item.id, '--publish', '--repo', slug],
+    ['bin/propose.mjs', root, id, item.id, '--publish', '--repo', slug, ...pdfArgs],
     { stdio: 'inherit', windowsHide: true },
   )
 }
